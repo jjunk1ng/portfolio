@@ -198,8 +198,12 @@ box-shadow:3px 3px 0 #000;transition:all 0.08s;
 #levelUpScreen .choice.max-lv::before{font-size:8px}
 #levelUpScreen .choice .synergy-badge{font-size:8px}
 #startScreen h1{font-size:24px}
-#startScreen .chars{flex-direction:column;align-items:center}
-#startScreen .char{width:85vw;max-width:300px}
+#startScreen .chars{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:95vw;padding:0 8px}
+#startScreen .char{width:auto;max-width:none;padding:12px 10px}
+#startScreen .char .cname{font-size:10px}
+#startScreen .char .cweapon,#startScreen .char .cpassive{font-size:7px}
+#startScreen .char .cdesc{display:none}
+#startScreen .char .stat .b,#startScreen .char .stat{font-size:7px}
 #pauseScreen button{width:70vw;max-width:260px;padding:16px 0;font-size:11px}
 #hud .row{font-size:10px}
 #buildPanel .build-item{font-size:9px;padding:4px 8px}
@@ -344,7 +348,7 @@ cv.addEventListener('touchstart',e=>{
 e.preventDefault();
 for(let i=0;i<e.changedTouches.length;i++){
 const t=e.changedTouches[i];
-if(!joystick.active&&t.clientX<W/2&&state==='playing'){
+if(!joystick.active&&state==='playing'){
 joystick.active=true;joystick.touchId=t.identifier;
 joystick.startX=t.clientX;joystick.startY=t.clientY;
 joystick.dx=0;joystick.dy=0;
@@ -376,7 +380,7 @@ cv.addEventListener('touchcancel',endTouch);
 // Mobile pause button
 const pb=document.createElement('button');pb.id='mobilePause';
 pb.textContent='▌▌';
-pb.style.cssText='position:absolute;top:12px;right:12px;z-index:100;background:#111;color:#fff;border:2px solid #444;font-family:"Press Start 2P",monospace;font-size:14px;padding:8px 10px;cursor:pointer;box-shadow:3px 3px 0 #000;';
+pb.style.cssText='position:absolute;top:52px;left:12px;z-index:100;background:#111;color:#fff;border:2px solid #444;font-family:"Press Start 2P",monospace;font-size:12px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:2px 2px 0 #000;line-height:1;';
 pb.onclick=()=>{if(state==='playing')pauseGame();else if(state==='paused')resumeGame();};
 document.body.appendChild(pb);
 }

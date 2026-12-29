@@ -66,6 +66,32 @@ tr:nth-child(even) td{background:rgba(255,255,255,0.02)}
 .version-log .ver{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}
 .version-log .ver-num{color:var(--accent2);font-weight:700;min-width:48px}
 .version-log .ver-desc{color:var(--text)}
+
+/* === MOBILE === */
+@media(max-width:768px){
+.container{padding:20px 14px 60px}
+.doc-header{padding:32px 0 24px;margin-bottom:32px}
+.doc-header h1{font-size:20px;letter-spacing:2px}
+.doc-header .subtitle{font-size:11px}
+.doc-header .meta{flex-direction:column;gap:8px;align-items:center}
+.doc-header .meta span{font-size:11px}
+.toc{padding:16px 18px}
+.toc li{font-size:13px}
+.section{margin-bottom:36px}
+.section h2{font-size:17px;padding-left:12px}
+.section h3{font-size:15px}
+.section h4{font-size:13px}
+/* Tables: horizontal scroll wrapper */
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap;font-size:11px}
+th,td{padding:8px 10px;min-width:60px}
+.flow{gap:6px}
+.flow .step{font-size:11px;padding:6px 10px}
+.flow .arrow{font-size:14px}
+.pixel-box{font-size:7px;padding:8px 10px;overflow-x:auto;white-space:pre}
+.highlight{padding:12px 14px}
+.version-log .ver{flex-direction:column;gap:6px;font-size:12px}
+.version-log .ver-num{min-width:auto}
+}
 </style>
 </head>
 <body>
