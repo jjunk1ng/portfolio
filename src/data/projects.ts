@@ -586,6 +586,8 @@ export const projects: Project[] = [
           { src: "/images/nightfall/02_play.png", label: "인게임 플레이" },
           { src: "/images/nightfall/03_LvUp.png", label: "레벨업 선택" },
           { src: "/images/nightfall/04_LvUp_2.png", label: "레벨업 선택 (2)" },
+          { src: "/images/nightfall/05_stage.png", label: "스테이지 선택" },
+          { src: "/images/nightfall/06_dict.png", label: "도감" },
         ],
         gddUrl: "/nightfall-gdd.html",
         gameUrl: "/nightfall.html",
