@@ -96,6 +96,15 @@ animation:lvupBounce 0.6s ease-out;
 100%{transform:scale(1) translateY(0);opacity:1}
 }
 #levelUpScreen .lvup-sub{font-size:7px;color:#888;margin-bottom:20px;letter-spacing:2px}
+#levelUpScreen .reroll-btn{
+background:#222;color:#aaa;border:2px solid #444;
+font-family:'Press Start 2P',monospace;font-size:8px;
+padding:8px 16px;margin-bottom:16px;cursor:pointer;
+box-shadow:3px 3px 0 #000;transition:all 0.08s;letter-spacing:1px;
+}
+#levelUpScreen .reroll-btn:hover{border-color:#ff0;color:#ff0;background:#1a1a00}
+#levelUpScreen .reroll-btn:disabled{opacity:0.3;cursor:default;border-color:#333;color:#555}
+#levelUpScreen .reroll-btn:disabled:hover{background:#222;border-color:#333;color:#555}
 #levelUpScreen .choices{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 #levelUpScreen .choice{
 background:#111;border:3px solid #555;border-radius:0;
@@ -472,6 +481,7 @@ transition:top 0.4s ease-out;white-space:nowrap;
 <div id="levelUpScreen">
 <div class="lvup-title">Lv UP!</div>
 <div class="lvup-sub">── SELECT UPGRADE ──</div>
+<button class="reroll-btn" id="rerollBtn" onclick="rerollChoices()">🔄 리롤 (1회)</button>
 <div class="choices" id="choicesDiv"></div>
 </div>
 </div>
@@ -2754,9 +2764,21 @@ if(previewAnimId){cancelAnimationFrame(previewAnimId);previewAnimId=null}
 previewCanvases=[];
 }
 
-function showLevelUpChoices(){
+let rerollUsed=false;
+
+function rerollChoices(){
+if(rerollUsed)return;
+rerollUsed=true;
+document.getElementById('rerollBtn').disabled=true;
+document.getElementById('rerollBtn').textContent='🔄 리롤 (소진)';
+playSound(400,0.1,0.1);
+showLevelUpChoices(true);
+}
+
+function showLevelUpChoices(isReroll){
 stopPreviewAnim();
 domLevelUp.style.display='flex';
+if(!isReroll){rerollUsed=false;const rb=document.getElementById('rerollBtn');rb.disabled=false;rb.textContent='🔄 리롤 (1회)';}
 domChoices.innerHTML='';
 let options=[];
 for(let k in WEAPONS){
