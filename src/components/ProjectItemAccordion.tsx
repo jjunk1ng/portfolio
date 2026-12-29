@@ -96,9 +96,10 @@ export default function ProjectItemAccordion({
               (() => {
                 const hasGroups = item.screens.some((s) => /^\[.+?\]/.test(s.label));
                 const isAlimtalk = item.screens.some((s) => s.src.includes("alimtalk") || s.src.includes("partner-review-research") || s.src.includes("admin-churn-research"));
+                const isGame = item.screens.some((s) => s.src.includes("nightfall"));
                 if (!hasGroups) {
                   return (
-                    <div className={isAlimtalk ? "grid grid-cols-3 gap-4" : "space-y-6"}>
+                    <div className={isGame ? "grid grid-cols-2 gap-4" : isAlimtalk ? "grid grid-cols-3 gap-4" : "space-y-6"}>
                       {item.screens.map((screen, i) => (
                         <div key={i}>
                           <p className="text-xs text-muted font-mono mb-2">
@@ -174,6 +175,52 @@ export default function ProjectItemAccordion({
               </div>
             )}
           </section>
+
+          {/* GDD 문서 임베드 */}
+          {item.gddUrl && (
+            <section>
+              <h4 className="font-semibold mb-3">게임 기획문서 (GDD)</h4>
+              <div className="rounded-lg overflow-hidden border border-border">
+                <iframe
+                  src={item.gddUrl}
+                  className="w-full border-0"
+                  style={{ height: "600px" }}
+                  title="Game Design Document"
+                />
+              </div>
+              <a
+                href={item.gddUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block text-sm text-blue-600 hover:underline mt-2"
+              >
+                새 탭에서 보기 &rarr;
+              </a>
+            </section>
+          )}
+
+          {/* 게임 플레이 */}
+          {item.gameUrl && (
+            <section>
+              <h4 className="font-semibold mb-3">게임 플레이</h4>
+              <div className="rounded-lg overflow-hidden border border-border">
+                <iframe
+                  src={item.gameUrl}
+                  className="w-full border-0"
+                  style={{ height: "600px" }}
+                  title="NIGHTFALL Game"
+                />
+              </div>
+              <a
+                href={item.gameUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block text-sm text-blue-600 hover:underline mt-2"
+              >
+                전체 화면으로 플레이 &rarr;
+              </a>
+            </section>
+          )}
 
           {/* 라이브 URL */}
           {item.liveUrl && (

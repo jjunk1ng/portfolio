@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIGHTFALL - 게임 기획문서 (GDD)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a1a;--surface:#111;--surface2:#1a1a2e;--border:#2a2a3e;--text:#e0e0e0;--text2:#888;--accent:#ff0;--accent2:#f84;--red:#e44;--green:#4f8;--blue:#4af;--purple:#c6f}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;line-height:1.8}
+.container{max-width:900px;margin:0 auto;padding:40px 24px 80px}
+
+/* Header */
+.doc-header{text-align:center;padding:60px 0 40px;border-bottom:2px solid var(--border);margin-bottom:48px}
+.doc-header h1{font-family:'Press Start 2P',monospace;font-size:36px;color:var(--red);text-shadow:3px 3px 0 #600;margin-bottom:16px;letter-spacing:4px}
+.doc-header .subtitle{font-size:14px;color:var(--text2);letter-spacing:2px;margin-bottom:24px}
+.doc-header .meta{display:flex;justify-content:center;gap:32px;font-size:13px;color:var(--text2)}
+.doc-header .meta span{padding:4px 12px;border:1px solid var(--border);border-radius:4px}
+
+/* TOC */
+.toc{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px 32px;margin-bottom:48px}
+.toc h3{font-size:14px;color:var(--accent);margin-bottom:16px;letter-spacing:1px}
+.toc ol{padding-left:20px}
+.toc li{margin-bottom:8px;font-size:14px}
+.toc a{color:var(--blue);text-decoration:none}
+.toc a:hover{text-decoration:underline}
+
+/* Sections */
+.section{margin-bottom:56px}
+.section h2{font-size:22px;font-weight:700;color:var(--accent);border-left:4px solid var(--accent);padding-left:16px;margin-bottom:24px}
+.section h3{font-size:17px;font-weight:600;color:var(--text);margin:24px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.section h4{font-size:14px;font-weight:600;color:var(--accent2);margin:16px 0 8px}
+.section p{font-size:14px;margin-bottom:12px;color:var(--text)}
+.section ul{padding-left:20px;margin-bottom:12px}
+.section li{font-size:14px;margin-bottom:6px}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:13px}
+th{background:var(--surface2);color:var(--accent);font-weight:600;text-align:left;padding:10px 14px;border:1px solid var(--border)}
+td{padding:10px 14px;border:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:rgba(255,255,255,0.02)}
+
+/* Special blocks */
+.highlight{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:16px 20px;margin:16px 0}
+.highlight.blue{border-color:var(--blue);background:rgba(68,170,255,0.05)}
+.highlight.green{border-color:var(--green);background:rgba(68,255,136,0.05)}
+.highlight.red{border-color:var(--red);background:rgba(238,68,68,0.05)}
+.highlight .label{font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:6px}
+.highlight.blue .label{color:var(--blue)}
+.highlight.green .label{color:var(--green)}
+.highlight.red .label{color:var(--red)}
+
+.tag{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:600;margin:0 4px 4px 0}
+.tag.weapon{background:rgba(255,255,0,0.15);color:var(--accent);border:1px solid rgba(255,255,0,0.3)}
+.tag.passive{background:rgba(68,255,136,0.15);color:var(--green);border:1px solid rgba(68,255,136,0.3)}
+.tag.sub{background:rgba(0,238,238,0.15);color:#0ee;border:1px solid rgba(0,238,238,0.3)}
+
+.flow{display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}
+.flow .step{background:var(--surface);border:1px solid var(--border);padding:8px 14px;border-radius:4px;font-size:13px}
+.flow .arrow{color:var(--accent);font-size:18px}
+
+.pixel-box{font-family:'Press Start 2P',monospace;background:var(--surface);border:2px solid var(--border);padding:12px 16px;font-size:10px;color:var(--text2);margin:12px 0;line-height:2}
+
+.version-log{margin-top:8px}
+.version-log .ver{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}
+.version-log .ver-num{color:var(--accent2);font-weight:700;min-width:48px}
+.version-log .ver-desc{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- HEADER -->
+<div class="doc-header">
+<h1>NIGHTFALL</h1>
+<div class="subtitle">GAME DESIGN DOCUMENT (GDD)</div>
+<div class="meta">
+<span>장르: 로그라이크 서바이벌</span>
+<span>플랫폼: Web (PC + Mobile)</span>
+<span>엔진: Vanilla JS + Canvas</span>
+<span>작성일: 2026-12-29</span>
+</div>
+</div>
+
+<!-- TOC -->
+<div class="toc">
+<h3>📋 목차</h3>
+<ol>
+<li><a href="#s1">게임 개요</a></li>
+<li><a href="#s2">핵심 게임플레이 루프</a></li>
+<li><a href="#s3">캐릭터 시스템</a></li>
+<li><a href="#s4">무기 시스템</a></li>
+<li><a href="#s5">보조무기 시스템 (시너지)</a></li>
+<li><a href="#s6">패시브 시스템</a></li>
+<li><a href="#s7">적 시스템</a></li>
+<li><a href="#s8">보스 시스템</a></li>
+<li><a href="#s9">맵 시스템</a></li>
+<li><a href="#s10">아이템 시스템</a></li>
+<li><a href="#s11">레벨업 & UI/UX</a></li>
+<li><a href="#s12">비주얼 & 아트 디렉션</a></li>
+<li><a href="#s13">모바일 대응</a></li>
+<li><a href="#s14">밸런스 설계</a></li>
+<li><a href="#s15">개발 히스토리</a></li>
+</ol>
+</div>
+
+<!-- 1. 게임 개요 -->
+<div class="section" id="s1">
+<h2>1. 게임 개요</h2>
+
+<h3>1-1. 컨셉</h3>
+<p><strong>NIGHTFALL</strong>은 Vampire Survivors 포맷을 기반으로 한 웹 브라우저 로그라이크 서바이벌 게임입니다. 플레이어는 사방에서 몰려오는 적을 자동 공격 무기로 처치하며 최대한 오래 생존하는 것이 목표입니다.</p>
+
+<div class="highlight blue">
+<div class="label">CORE FANTASY</div>
+<p>"황혼이 내려앉은 세계에서, 끊임없이 몰려오는 어둠의 군세에 맞서 살아남아라."</p>
+</div>
+
+<h3>1-2. 핵심 특징</h3>
+<ul>
+<li><strong>자동 공격</strong> — 무기가 자동으로 발사되며, 플레이어는 이동에만 집중</li>
+<li><strong>빌드 성장</strong> — 레벨업마다 무기/패시브를 선택하여 나만의 빌드 구축</li>
+<li><strong>캐릭터별 시너지</strong> — 4개 직업 × 고유 보조무기 조합으로 차별화된 플레이</li>
+<li><strong>도트 아트</strong> — 레트로 픽셀아트 비주얼과 NIGHTFALL 테마의 황혼 배경</li>
+<li><strong>크로스 플랫폼</strong> — PC(키보드) + 모바일(터치 조이스틱) 동시 지원</li>
+</ul>
+
+<h3>1-3. 조작 방식</h3>
+<table>
+<tr><th>플랫폼</th><th>이동</th><th>공격</th><th>일시정지</th></tr>
+<tr><td>PC</td><td>WASD / 방향키</td><td>자동</td><td>ESC</td></tr>
+<tr><td>모바일</td><td>가상 조이스틱 (좌측 터치)</td><td>자동</td><td>우상단 버튼</td></tr>
+</table>
+</div>
+
+<!-- 2. 핵심 게임플레이 루프 -->
+<div class="section" id="s2">
+<h2>2. 핵심 게임플레이 루프</h2>
+
+<div class="flow">
+<div class="step">🎮 이동 & 회피</div>
+<div class="arrow">→</div>
+<div class="step">⚔️ 자동 공격으로 적 처치</div>
+<div class="arrow">→</div>
+<div class="step">💎 경험치 보석 수집</div>
+<div class="arrow">→</div>
+<div class="step">⬆️ 레벨업 (3개 중 택 1)</div>
+<div class="arrow">→</div>
+<div class="step">💪 빌드 강화</div>
+<div class="arrow">↩</div>
+</div>
+
+<h3>2-1. 게임 흐름</h3>
+<ol>
+<li><strong>캐릭터 선택</strong> — 4개 직업 중 택 1 (각 고유 시작 무기 + 패시브)</li>
+<li><strong>전투 시작</strong> — 적이 사방에서 스폰, 시간 경과에 따라 난이도 상승</li>
+<li><strong>성장</strong> — 적 처치 → 보석 → 레벨업 → 무기/패시브 선택</li>
+<li><strong>보스 조우</strong> — 1분, 3분, 5분, 8분, 12분에 보스 등장</li>
+<li><strong>생존</strong> — HP가 0이 되면 게임 오버, 결과 화면 표시</li>
+</ol>
+
+<h3>2-2. 난이도 곡선</h3>
+<p>난이도 계수 = <code>1 + (경과시간 / 30)</code>. 적 HP, 데미지, 스폰 주기에 반영됩니다.</p>
+<table>
+<tr><th>시간대</th><th>난이도 계수</th><th>스폰 주기</th><th>이벤트</th></tr>
+<tr><td>0~1분</td><td>1.0 ~ 3.0</td><td>2.0s → 0.7s</td><td>기본 적 위주</td></tr>
+<tr><td>1~3분</td><td>3.0 ~ 7.0</td><td>0.7s → 0.3s</td><td>1분 보스, 빠른 적 증가</td></tr>
+<tr><td>3~5분</td><td>7.0 ~ 11.0</td><td>0.3s (최소)</td><td>3분·5분 보스, 탱커 비율 증가</td></tr>
+<tr><td>5분~</td><td>11.0+</td><td>0.3s</td><td>8분·12분 보스, 고밀도 웨이브</td></tr>
+</table>
+</div>
+
+<!-- 3. 캐릭터 시스템 -->
+<div class="section" id="s3">
+<h2>3. 캐릭터 시스템</h2>
+
+<h3>3-1. 설계 원칙</h3>
+<p>각 캐릭터는 <strong>시작 무기 1개 + 고유 패시브 1개</strong>를 보유하여, 초반 플레이 전략이 직업에 따라 자연스럽게 달라집니다. 보조무기 시너지를 통해 직업 정체성을 더욱 강화합니다.</p>
+
+<h3>3-2. 캐릭터 목록</h3>
+<table>
+<tr><th>캐릭터</th><th>시작 무기</th><th>고유 패시브</th><th>보조무기 (시너지)</th><th>HP</th><th>속도</th><th>플레이 스타일</th></tr>
+<tr>
+<td style="color:var(--blue)"><strong>🛡️ 기사</strong></td>
+<td>투사체</td>
+<td>받는 데미지 -30%</td>
+<td>방패 충격</td>
+<td>120</td><td>200</td>
+<td>안정형 입문 캐릭터. 원거리 주력 + 근접 보완</td>
+</tr>
+<tr>
+<td style="color:var(--purple)"><strong>🔮 마법사</strong></td>
+<td>번개</td>
+<td>경험치 +20%</td>
+<td>마법진</td>
+<td>80</td><td>210</td>
+<td>빠른 성장, 후반 강세. 번개로 유도 + 장판 처리</td>
+</tr>
+<tr>
+<td style="color:var(--accent2)"><strong>👊 수도승</strong></td>
+<td>오라</td>
+<td>이동속도 +20%</td>
+<td>연타</td>
+<td>90</td><td>240</td>
+<td>근접 회피형. 오라 + 연타로 근접 극대화</td>
+</tr>
+<tr>
+<td style="color:var(--green)"><strong>🌀 소환사</strong></td>
+<td>회전체</td>
+<td>자석 범위 2배</td>
+<td>소환수</td>
+<td>90</td><td>200</td>
+<td>수집형. 회전체 + 소환수로 넓은 견제</td>
+</tr>
+</table>
+
+<h3>3-3. 비주얼</h3>
+<p>각 캐릭터는 <strong>16×20 픽셀아트 스프라이트</strong>로 렌더링됩니다. 직업별 고유 실루엣을 갖습니다:</p>
+<ul>
+<li><strong>기사</strong>: 빨간 깃털 투구 + 바이저 + 풀 갑옷 + 오른쪽 방패</li>
+<li><strong>마법사</strong>: 별 장식 뾰족 모자 + 긴 보라 로브 + 지팡이 (끝에 빛나는 오브)</li>
+<li><strong>수도승</strong>: 빨간 머리띠 (양쪽 휘날림) + 맨살 상체 + 주먹 전투 자세</li>
+<li><strong>소환사</strong>: 깊은 후드 + 긴 망토 + 사방에 떠다니는 청록 오브</li>
+</ul>
+<p>캐릭터는 이동 시 idle/walk 프레임이 0.15초 간격으로 전환되며, 좌우 방향에 따라 스프라이트가 반전됩니다.</p>
+</div>
+
+<!-- 4. 무기 시스템 -->
+<div class="section" id="s4">
+<h2>4. 무기 시스템</h2>
+
+<h3>4-1. 설계 원칙</h3>
+<p>모든 무기는 자동 발동이며, 최대 Lv5까지 강화 가능합니다. 레벨이 오를수록 색상·이펙트가 시각적으로 변화하여 성장을 체감할 수 있습니다.</p>
+
+<h3>4-2. 무기 상세</h3>
+
+<h4>⚔️ 투사체</h4>
+<p>가장 가까운 적에게 탄환을 발사하는 기본 원거리 무기.</p>
+<table>
+<tr><th>레벨</th><th>데미지</th><th>쿨다운</th><th>관통</th><th>발수</th><th>시각 효과</th></tr>
+<tr><td>Lv1</td><td>20</td><td>1.0s</td><td>1</td><td>1</td><td>노란 탄환</td></tr>
+<tr><td>Lv2</td><td>30</td><td>1.0s</td><td>1</td><td>1</td><td>밝은 노랑</td></tr>
+<tr><td>Lv3</td><td>30</td><td>0.8s</td><td>2</td><td>1</td><td>주황 + 잔상 트레일</td></tr>
+<tr><td>Lv4</td><td>45</td><td>0.8s</td><td>2</td><td>1</td><td>진한 주황</td></tr>
+<tr><td>Lv5</td><td>45</td><td>0.8s</td><td>2</td><td>2</td><td>빨강 + 글로우 링</td></tr>
+</table>
+
+<h4>◎ 오라</h4>
+<p>플레이어 주변 범위 내 모든 적에게 지속 데미지. 타격 시 펄스 이펙트 발동.</p>
+<table>
+<tr><th>레벨</th><th>데미지</th><th>쿨다운</th><th>범위</th><th>시각 효과</th></tr>
+<tr><td>Lv1</td><td>15</td><td>0.5s</td><td>80</td><td>초록 원형</td></tr>
+<tr><td>Lv2</td><td>23</td><td>0.5s</td><td>100</td><td>밝은 초록</td></tr>
+<tr><td>Lv3</td><td>30</td><td>0.4s</td><td>100</td><td>시안 + 펄스</td></tr>
+<tr><td>Lv4</td><td>35</td><td>0.4s</td><td>130</td><td>파랑 + 외곽 링</td></tr>
+<tr><td>Lv5</td><td>50</td><td>0.3s</td><td>150</td><td>금색 + 반짝 파티클</td></tr>
+</table>
+
+<h4>◈ 회전체</h4>
+<p>플레이어 주변을 회전하며 접촉한 적에게 데미지. 타이트한 반경으로 근접 보호.</p>
+<table>
+<tr><th>레벨</th><th>데미지</th><th>개수</th><th>반경</th><th>시각 효과</th></tr>
+<tr><td>Lv1</td><td>18</td><td>3</td><td>40</td><td>파란 오브</td></tr>
+<tr><td>Lv2</td><td>18</td><td>4</td><td>40</td><td>밝은 파랑</td></tr>
+<tr><td>Lv3</td><td>25</td><td>4</td><td>50</td><td>시안 + 이중 잔상</td></tr>
+<tr><td>Lv4</td><td>25</td><td>6</td><td>50</td><td>녹색 + 외곽 글로우</td></tr>
+<tr><td>Lv5</td><td>35</td><td>6</td><td>60</td><td>금색 + 궤도 링</td></tr>
+</table>
+
+<h4>⚡ 번개</h4>
+<p>HP가 낮은 적을 우선 타격하는 마무리 특화 무기.</p>
+<table>
+<tr><th>레벨</th><th>데미지</th><th>쿨다운</th><th>타격수</th><th>시각 효과</th></tr>
+<tr><td>Lv1</td><td>35</td><td>1.5s</td><td>1</td><td>노란 번개</td></tr>
+<tr><td>Lv2</td><td>45</td><td>1.5s</td><td>2</td><td>노란 번개</td></tr>
+<tr><td>Lv3</td><td>45</td><td>1.2s</td><td>2</td><td>시안 번개</td></tr>
+<tr><td>Lv4</td><td>55</td><td>1.2s</td><td>3</td><td>시안 + 큰 파티클</td></tr>
+<tr><td>Lv5</td><td>70</td><td>0.9s</td><td>5</td><td>핑크/보라 번개</td></tr>
+</table>
+</div>
+
+<!-- 5. 보조무기 -->
+<div class="section" id="s5">
+<h2>5. 보조무기 시스템 (시너지)</h2>
+
+<h3>5-1. 설계 원칙</h3>
+<p>각 캐릭터에는 고유 보조무기가 존재하며, 해당 캐릭터로 플레이 시 <strong>시너지 보너스 (데미지 +20%)</strong>가 적용됩니다. 보조무기는 레벨업 시 선택지에 등장하며, 시너지 무기일 경우 UI에서 특별하게 강조됩니다.</p>
+
+<div class="highlight green">
+<div class="label">시너지 UI 처리</div>
+<ul>
+<li>청록 테두리 + 글로우 애니메이션</li>
+<li>"★ 시너지" 뱃지 (좌상단)</li>
+<li>미리보기에 "+20% 데미지" 보너스 표시</li>
+</ul>
+</div>
+
+<h3>5-2. 보조무기 목록</h3>
+
+<table>
+<tr><th>보조무기</th><th>시너지 캐릭터</th><th>메커니즘</th><th>Lv1 스펙</th><th>Lv5 스펙</th></tr>
+<tr>
+<td><span class="tag sub">🛡 방패 충격</span></td>
+<td>기사</td>
+<td>주기적 근접 넉백 + 데미지</td>
+<td>dmg 12, 범위 50, CD 1.5s</td>
+<td>dmg 40, 범위 90, 스턴 0.3s</td>
+</tr>
+<tr>
+<td><span class="tag sub">🔮 마법진</span></td>
+<td>마법사</td>
+<td>바닥 설치 장판, 틱 데미지</td>
+<td>dmg 8/tick, 반경 60, 1개</td>
+<td>dmg 22/tick, 반경 80, 3개, 둔화 30%</td>
+</tr>
+<tr>
+<td><span class="tag sub">👊 연타</span></td>
+<td>수도승</td>
+<td>가장 가까운 적에게 고속 근접 타격</td>
+<td>dmg 5, 6회/s, 범위 60</td>
+<td>dmg 15, 10회/s, 범위 80, 연쇄</td>
+</tr>
+<tr>
+<td><span class="tag sub">🌀 소환수</span></td>
+<td>소환사</td>
+<td>정령이 따라다니며 자동 사격</td>
+<td>1체, dmg 10, 1.2회/s</td>
+<td>3체, dmg 25, 1.8회/s</td>
+</tr>
+</table>
+</div>
+
+<!-- 6. 패시브 시스템 -->
+<div class="section" id="s6">
+<h2>6. 패시브 시스템</h2>
+
+<p>전투에 간접적으로 영향을 주는 스탯 강화 옵션. 최대 Lv5.</p>
+
+<table>
+<tr><th>패시브</th><th>효과 (레벨당)</th><th>Lv5 최종</th><th>UI 미리보기</th></tr>
+<tr><td>» <strong>이동 속도</strong></td><td>+15%</td><td>+75%</td><td>속도선 애니메이션</td></tr>
+<tr><td>♥ <strong>최대 체력</strong></td><td>+20 HP</td><td>+100 HP</td><td>픽셀 하트 (기존=빨강, 추가=초록)</td></tr>
+<tr><td>↑ <strong>공격 속도</strong></td><td>+12%</td><td>+60%</td><td>연사 탄환 애니메이션</td></tr>
+<tr><td>✦ <strong>공격력</strong></td><td>+15%</td><td>+75%</td><td>타격 이펙트 + 데미지 숫자</td></tr>
+</table>
+</div>
+
+<!-- 7. 적 시스템 -->
+<div class="section" id="s7">
+<h2>7. 적 시스템</h2>
+
+<h3>7-1. 일반 적</h3>
+<p>모든 적은 갤러그 스타일 도트 스프라이트로 렌더링되며, 살짝 위아래로 떠다니는 애니메이션이 적용됩니다.</p>
+
+<table>
+<tr><th>타입</th><th>스프라이트</th><th>출현 비율</th><th>기본 HP</th><th>속도</th><th>데미지</th><th>경험치</th><th>특징</th></tr>
+<tr>
+<td style="color:#e55"><strong>일반</strong></td>
+<td>10×10 해골 (뿔, 빨강 계열)</td>
+<td>60%</td><td>30 + 난이도×8</td><td>60</td><td>8</td><td>3</td>
+<td>기본형, 균형 잡힌 스탯</td>
+</tr>
+<tr>
+<td style="color:#e82"><strong>빠른</strong></td>
+<td>8×10 박쥐 (날개, 주황 계열)</td>
+<td>25%</td><td>15 + 난이도×4</td><td>120</td><td>5</td><td>2</td>
+<td>빠르지만 약함, 좌우 반전</td>
+</tr>
+<tr>
+<td style="color:#a4e"><strong>탱커</strong></td>
+<td>12×12 골렘 (보라 계열)</td>
+<td>15%</td><td>80 + 난이도×20</td><td>35</td><td>15</td><td>8</td>
+<td>느리지만 단단함, 처치 시 화면 흔들림</td>
+</tr>
+</table>
+
+<h3>7-2. 스폰 규칙</h3>
+<ul>
+<li>화면 밖 (가장자리 반경 55%+100px 거리)에서 랜덤 각도로 출현</li>
+<li>스폰 주기 = max(0.3초, 2 / 난이도계수)</li>
+<li>모든 적은 플레이어를 향해 직선 이동 (구조물에 의해 차단됨)</li>
+<li>접촉 시 데미지 + 플레이어 0.5초 무적</li>
+</ul>
+</div>
+
+<!-- 8. 보스 시스템 -->
+<div class="section" id="s8">
+<h2>8. 보스 시스템</h2>
+
+<h3>8-1. 등장 스케줄</h3>
+<table>
+<tr><th>등장 시간</th><th>이름</th><th>HP</th><th>데미지</th><th>패턴</th><th>보상 (경험치)</th></tr>
+<tr><td>1분 (60s)</td><td>💀 어둠의 기사</td><td>500</td><td>20</td><td>돌진 (Charge)</td><td>50</td></tr>
+<tr><td>3분 (180s)</td><td>💀 피의 군주</td><td>1,200</td><td>30</td><td>소환 (Summon)</td><td>100</td></tr>
+<tr><td>5분 (300s)</td><td>💀 죽음의 사신</td><td>2,500</td><td>40</td><td>텔레포트</td><td>200</td></tr>
+<tr><td>8분 (480s)</td><td>💀 암흑 드래곤</td><td>5,000</td><td>55</td><td>돌진</td><td>400</td></tr>
+<tr><td>12분 (720s)</td><td>💀 뱀파이어 로드</td><td>10,000</td><td>70</td><td>소환</td><td>800</td></tr>
+</table>
+
+<h3>8-2. 보스 패턴</h3>
+<ul>
+<li><strong>돌진 (Charge)</strong>: 0.8초 차징(빨간 링 경고) → 0.6초간 플레이어 방향으로 고속 돌진 → 2초 대기</li>
+<li><strong>소환 (Summon)</strong>: 4초마다 보스 주변에 일반 적 5마리 원형 배치</li>
+<li><strong>텔레포트</strong>: 2.5초마다 플레이어 근처(반경 200px) 랜덤 위치로 순간이동 + 파티클</li>
+</ul>
+
+<h3>8-3. 보스 UI</h3>
+<ul>
+<li>화면 상단 중앙에 보스 HP 바 + 이름 표시</li>
+<li>등장 시 화면 흔들림 + 경고음 + "⚠ [이름] 등장!" 텍스트</li>
+<li>처치 시 경험치 보석 8개 원형 드롭 + 대형 파티클 + 처치 텍스트</li>
+</ul>
+</div>
+
+<!-- 9. 맵 시스템 -->
+<div class="section" id="s9">
+<h2>9. 맵 시스템</h2>
+
+<h3>9-1. 배경</h3>
+<p>NIGHTFALL 테마에 맞춘 황혼~밤하늘 연출:</p>
+<ul>
+<li><strong>하늘</strong>: 보라/남색 그라데이션, 10분에 걸쳐 점진적으로 어두워짐</li>
+<li><strong>별</strong>: 120개, 다양한 색상·크기, 패럴랙스 효과, 반짝임 애니메이션</li>
+<li><strong>초승달</strong>: 천천히 흔들리며, 밤이 깊어질수록 밝아짐</li>
+<li><strong>바닥</strong>: 체커보드 돌바닥 (타일별 미세 색상 변화), 갈라진 금 그리드</li>
+</ul>
+
+<h3>9-2. 구조물</h3>
+<p>맵에 20~30개의 구조물이 무작위 배치됩니다 (2400×2400 영역). 플레이어와 적 모두 통과 불가, 전략적 엄폐물로 활용.</p>
+
+<table>
+<tr><th>구조물</th><th>크기 범위 (W×H)</th><th>비주얼</th></tr>
+<tr><td><strong>부서진 기둥</strong></td><td>16~30 × 16~30</td><td>회색 석재, 금 간 모양, 하이라이트</td></tr>
+<tr><td><strong>죽은 나무</strong></td><td>12~24 × 20~40</td><td>갈색 줄기, 마른 가지 (크기별 가지 수 변화)</td></tr>
+<tr><td><strong>바위</strong></td><td>20~44 × 16~36</td><td>타원형 암석, 하이라이트, 대형은 추가 디테일</td></tr>
+</table>
+
+<div class="highlight">
+<div class="label">충돌 처리</div>
+<p>축 분리(Axis-Separated) 충돌 검사로 벽 슬라이딩 가능. 플레이어는 ~20×20 히트박스, 적은 2r×2r 히트박스 사용.</p>
+</div>
+</div>
+
+<!-- 10. 아이템 시스템 -->
+<div class="section" id="s10">
+<h2>10. 아이템 시스템</h2>
+
+<h3>10-1. 경험치 보석</h3>
+<ul>
+<li><strong>형태</strong>: 다이아몬드(마름모), 초록 계열 (적과 명확 구분)</li>
+<li><strong>펄스 애니메이션</strong>으로 반짝이는 효과</li>
+<li><strong>자석 범위</strong>: 기본 100px 이내 접근 시 플레이어에게 자동 흡수 (소환사: 200px)</li>
+<li>보스 보석: 더 크고, 밝은 초록 + 글로우</li>
+</ul>
+
+<h3>10-2. 맵 드롭 아이템</h3>
+<p>20~35초 간격으로 플레이어 근처에 스폰, 30초 후 소멸 (소멸 임박 시 깜빡임).</p>
+
+<table>
+<tr><th>아이템</th><th>아이콘</th><th>효과</th><th>비주얼</th></tr>
+<tr>
+<td><strong>🧲 자석</strong></td><td>청록 원형 + 🧲</td>
+<td>획득 시 현재 존재하는 모든 경험치 보석 즉시 획득</td>
+<td>청록 글로우 링, 펄스 애니메이션</td>
+</tr>
+<tr>
+<td><strong>⚡ 토벌</strong></td><td>주황 원형 + ⚡</td>
+<td>획득 시 화면 내 모든 적 즉시 처치 (보스 제외). 처치된 적은 보석 드롭</td>
+<td>주황 글로우 링, 화면 흔들림</td>
+</tr>
+</table>
+</div>
+
+<!-- 11. 레벨업 & UI/UX -->
+<div class="section" id="s11">
+<h2>11. 레벨업 & UI/UX</h2>
+
+<h3>11-1. 레벨업 화면</h3>
+
+<div class="highlight blue">
+<div class="label">레벨업 시 HP 전체 회복</div>
+<p>레벨업은 단순한 성장 이벤트가 아닌 "안도감"을 주는 순간으로 설계. HP가 완전 회복됩니다.</p>
+</div>
+
+<h4>선택 카드 구성</h4>
+<ul>
+<li><strong>타이틀</strong>: "Lv UP!" (도트 폰트, 바운스 등장 애니메이션)</li>
+<li><strong>3개 선택지</strong>: 무기 신규/업그레이드, 보조무기, 패시브 중 랜덤 3개</li>
+<li>각 카드에 <strong>애니메이션 미리보기 캔버스</strong> 포함</li>
+</ul>
+
+<h4>카드 내 정보</h4>
+<table>
+<tr><th>유형</th><th>표시 내용</th></tr>
+<tr><td>신규 무기</td><td>무기 설명 + 미리보기 + Lv1 획득 시 스탯</td></tr>
+<tr><td>무기 업그레이드</td><td>현재 스탯 → 강화 후 스탯 비교 + 변경점 설명</td></tr>
+<tr><td>패시브</td><td>현재 수치 → 적용 후 수치 비교</td></tr>
+</table>
+
+<h4>특수 카드 강조</h4>
+<table>
+<tr><th>조건</th><th>UI 처리</th></tr>
+<tr><td>MAX 레벨 도달</td><td>주황 테두리 + 글로우 애니메이션 + "★ MAX" 뱃지</td></tr>
+<tr><td>시너지 보조무기</td><td>청록 테두리 + 글로우 + "★ 시너지" 뱃지 + "+20% 데미지"</td></tr>
+</table>
+
+<h3>11-2. 미리보기 애니메이션 (무기별)</h3>
+<table>
+<tr><th>무기/패시브</th><th>미리보기 내용</th></tr>
+<tr><td>투사체</td><td>노란 탄환 → 적(빨간 사각형) 적중, 업그레이드 시 이전 발수 흐림/강화 후 선명</td></tr>
+<tr><td>오라</td><td>플레이어 중심 원형 범위, 이전 범위(흐린 원) → 확장 비교</td></tr>
+<tr><td>회전체</td><td>회전하는 오브, 이전 개수(흐림) vs 증가된 개수</td></tr>
+<tr><td>번개</td><td>번쩍이는 볼트, 타격 횟수만큼 표시</td></tr>
+<tr><td>이동속도</td><td>속도선 + 화살표</td></tr>
+<tr><td>최대 체력</td><td>픽셀 하트 (기존=빨강, 추가=초록)</td></tr>
+<tr><td>공격속도</td><td>연사되는 탄환</td></tr>
+<tr><td>공격력</td><td>타격 이펙트 + 데미지 숫자</td></tr>
+</table>
+
+<h3>11-3. 보유 현황 패널 (빌드 패널)</h3>
+<ul>
+<li><strong>위치</strong>: HP 바 아래 우측 상단</li>
+<li><strong>구성</strong>: 무기 / 보조 / 패시브 행으로 구분</li>
+<li>각 항목: 아이콘 + 이름 + 레벨 도트 게이지 (■■■□□)</li>
+<li>MAX 도달 시 주황 테두리 + 도트 펄스 애니메이션</li>
+</ul>
+
+<h3>11-4. HUD 구성</h3>
+<div class="pixel-box">
+[00:00] | Lv.1 | 처치: 0 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [HP ████████]<br>
+[══════════════ XP BAR ══════════════] &nbsp;&nbsp;&nbsp;&nbsp; [⚔투사체 ■□□□□]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [»이동속도 ■■□□□]
+</div>
+
+<h3>11-5. 일시정지 (ESC)</h3>
+<ul>
+<li>"PAUSED" + "── ESC to resume ──"</li>
+<li>▶ 계속하기 / ✕ 처음으로 (캐릭터 선택 화면 복귀)</li>
+<li>모바일: 우상단 "▌▌" 버튼으로 동일 기능</li>
+</ul>
+</div>
+
+<!-- 12. 비주얼 -->
+<div class="section" id="s12">
+<h2>12. 비주얼 & 아트 디렉션</h2>
+
+<h3>12-1. 아트 스타일</h3>
+<p><strong>도트(픽셀) 아트</strong> 기반. 갤러그·뱀파이어 서바이벌의 레트로 감성 + NIGHTFALL 고유의 어두운 판타지 분위기를 결합합니다.</p>
+
+<h3>12-2. 적용 범위</h3>
+<table>
+<tr><th>요소</th><th>적용 방식</th></tr>
+<tr><td>폰트</td><td>Press Start 2P (전체 UI)</td></tr>
+<tr><td>캐릭터</td><td>16×20 픽셀 스프라이트, idle/walk 2프레임</td></tr>
+<tr><td>적</td><td>8~12px 도트 스프라이트 (갤러그 스타일)</td></tr>
+<tr><td>UI 컴포넌트</td><td>border-radius: 0, box-shadow 도트 그림자, 각진 테두리</td></tr>
+<tr><td>이펙트</td><td>파티클(사각 픽셀), 데미지 숫자, 화면 흔들림</td></tr>
+<tr><td>배경</td><td>황혼 그라데이션 + 별 + 달 + 돌바닥 타일</td></tr>
+</table>
+
+<h3>12-3. 레벨별 시각 변화 원칙</h3>
+<p>무기 레벨이 오를수록 시각적 변화가 누적되어 성장감을 체감:</p>
+<ul>
+<li><strong>Lv1~2</strong>: 기본 색상</li>
+<li><strong>Lv3</strong>: 색상 변화 + 잔상/트레일 추가</li>
+<li><strong>Lv4</strong>: 글로우/외곽 이펙트 추가</li>
+<li><strong>Lv5</strong>: 프리미엄 색상 (금색 등) + 파티클 + 궤도 링</li>
+</ul>
+</div>
+
+<!-- 13. 모바일 -->
+<div class="section" id="s13">
+<h2>13. 모바일 대응</h2>
+
+<h3>13-1. 터치 조작</h3>
+<ul>
+<li><strong>가상 조이스틱</strong>: 화면 왼쪽 절반 터치 시 활성화. 반투명 원형 베이스(60px) + 추적 노브</li>
+<li>10px 데드존, 정규화된 방향 입력, 손 떼면 소멸</li>
+<li>멀티터치 안전 (터치 ID 추적)</li>
+</ul>
+
+<h3>13-2. UI 반응형</h3>
+<p>768px 이하 또는 터치 기기 감지 시 자동 적용:</p>
+<table>
+<tr><th>요소</th><th>PC</th><th>모바일</th></tr>
+<tr><td>레벨업 카드</td><td>가로 3열 배치, 280px</td><td>세로 1열, 화면 너비 90%</td></tr>
+<tr><td>캐릭터 선택</td><td>가로 4열</td><td>세로 1열, 85vw</td></tr>
+<tr><td>폰트 크기</td><td>7~10px</td><td>9~12px</td></tr>
+<tr><td>일시정지</td><td>ESC 키</td><td>우상단 ▌▌ 버튼</td></tr>
+<tr><td>이동</td><td>WASD / 방향키</td><td>가상 조이스틱</td></tr>
+</table>
+
+<h3>13-3. 기술 처리</h3>
+<ul>
+<li>뷰포트: <code>user-scalable=no, maximum-scale=1.0</code></li>
+<li>터치 이벤트 <code>preventDefault()</code>로 스크롤/줌 차단</li>
+<li>캔버스 풀스크린 렌더링, resize 이벤트 대응</li>
+</ul>
+</div>
+
+<!-- 14. 밸런스 -->
+<div class="section" id="s14">
+<h2>14. 밸런스 설계</h2>
+
+<h3>14-1. 무기 밸런스 철학</h3>
+<div class="highlight">
+<div class="label">원칙</div>
+<p>각 무기가 명확한 역할을 가지며, 단독으로도 기능하되 조합 시 시너지가 발생하도록 설계합니다.</p>
+</div>
+
+<table>
+<tr><th>무기</th><th>역할</th><th>강점</th><th>약점</th></tr>
+<tr><td>투사체</td><td>주력 딜러</td><td>안정적 원거리 데미지</td><td>단일 타겟, 밀집 시 한계</td></tr>
+<tr><td>오라</td><td>범위 정리</td><td>광역 지속 데미지, 빠른 쿨다운</td><td>근접 필요</td></tr>
+<tr><td>회전체</td><td>근접 보호</td><td>플레이어 주변 방어, 다수 오브</td><td>좁은 반경, 빈 적에 무력</td></tr>
+<tr><td>번개</td><td>마무리</td><td>저HP 적 우선 처리, 긴 사거리</td><td>높은 쿨다운, 소수 타격</td></tr>
+</table>
+
+<h3>14-2. 밸런스 조정 이력</h3>
+<div class="highlight red">
+<div class="label">주요 조정 (v1 → v2)</div>
+<ul>
+<li><strong>오라</strong>: 데미지 대폭 상향 (8→15 at Lv1), 쿨다운 단축 (0.8s→0.5s), 타격 시 펄스 이펙트 추가</li>
+<li><strong>회전체</strong>: 반경 축소 (60→40), 개수 증가 (2→3 at Lv1), 판정 크기 확대 (10→14), 회전 속도 증가</li>
+<li><strong>번개</strong>: 쿨다운 단축 (2s→1.5s), HP 낮은 적 우선 타격으로 변경, Lv5 타격수 3→5</li>
+</ul>
+</div>
+
+<h3>14-3. 경험치 & 레벨 곡선</h3>
+<p>다음 레벨 필요 XP = <code>floor(이전 × 1.4) + 5</code></p>
+<table>
+<tr><th>레벨</th><th>1→2</th><th>2→3</th><th>3→4</th><th>4→5</th><th>5→6</th><th>10→11</th></tr>
+<tr><td>필요 XP</td><td>10</td><td>19</td><td>31</td><td>48</td><td>72</td><td>~340</td></tr>
+</table>
+</div>
+
+<!-- 15. 개발 히스토리 -->
+<div class="section" id="s15">
+<h2>15. 개발 히스토리</h2>
+<p>이 프로젝트의 전체 개발 과정을 시간순으로 기록합니다.</p>
+
+<div class="version-log">
+
+<div class="ver">
+<div class="ver-num">v0.1</div>
+<div class="ver-desc">
+<strong>초기 프로토타입</strong><br>
+VS 포맷 기본 구현: 플레이어 이동(WASD), 자동 공격(투사체), 적 스폰(3종), 경험치 보석, 레벨업 선택(무기 4종 + 패시브 4종), HP 시스템, 게임오버 화면. "뱀파이어 서바이벌" 타이틀.
+</div>
+</div>
+
+<div class="ver">
+<div class="ver-num">v0.2</div>
+<div class="ver-desc">
+<strong>성능 최적화 + 보석 구분 + 보스</strong><br>
+shadowBlur 제거, 그리드 배치 렌더링, HUD DOM 쓰로틀링, DOM 캐싱. 경험치 보석을 다이아몬드 형태 + 초록색 + 펄스 애니메이션으로 변경. 보스 시스템 추가 (5단계, 고유 패턴).
+</div>
+</div>
+
+<div class="ver">
+<div class="ver-num">v0.3</div>
+<div class="ver-desc">
+<strong>맵 아이템 + 레벨업 툴팁 강화</strong><br>
+자석/토벌 아이템 맵 스폰. 레벨업 카드에 현재→강화 후 스탯 비교 표시, 무기별 상세 스탯 함수화.
+</div>
+</div>
+
+<div class="ver">
+<div class="ver-num">v0.4</div>
+<div class="ver-desc">
+<strong>캐릭터 선택 시스템</strong><br>
+4개 직업 (기사/마법사/수도승/소환사), 각 시작 무기 + 고유 패시브. 캐릭터 선택 화면 UI, 캐릭터별 색상 반영, 게임오버 시 선택 화면 복귀.
+</div>
+</div>
+
+<div class="ver">
+<div class="ver-num">v0.5</div>
+<div class="ver-desc">
+<strong>도트 아트 컨셉 전환</strong><br>
+Press Start 2P 폰트 적용, 전체 UI 각진 픽셀 스타일로 변경. 캐릭터 픽셀아트 스프라이트 (8×8 → 12×14 → 16×20), 직업별 고유 실루엣 (투구/모자/머리띠/후드). 타이틀 "NIGHTFALL"로 변경.
+</div>
+</div>
+
+<div class="ver">
+<div class="ver-num">v0.6</div>
+<div class="ver-desc">
+<strong>적 도트화 + 걷기 애니메이션</strong><br>
+적 3종 갤러그 스타일 도트 스프라이트. 캐릭터 idle/walk 2프레임 애니메이션, 좌우 반전. 적 위아래 떠다니는 모션.
+</div>
+</div>
+
+<div class="ver">
+<div class="ver-num">v0.7</div>
+<div class="ver-desc">
+<strong>레벨업 미리보기</strong><br>
+각 선택지에 애니메이션 미리보기 캔버스 추가. 무기별 고유 프리뷰 (투사체 발사, 오라 범위, 회전 오브, 번개 볼트). 패시브 프리뷰 (속도선, 하트, 연사, 타격).
+</div>
+</div>
+
+<div class="ver">
+<div class="ver-num">v0.8</div>
+<div class="ver-desc">
+<strong>무기 밸런스 조정</strong><br>
+오라 데미지/쿨다운 대폭 상향 + 타격 펄스 이펙트. 회전체 반경 축소 + 개수/판정 증가. 번개 HP 낮은 적 우선 + 쿨다운/타격수 상향.
+</div>
+</div>
+
+<div class="ver">
+<div class="ver-num">v0.9</div>
+<div class="ver-desc">
+<strong>빌드 현황 패널 + Lv UP! + MAX 이펙트</strong><br>
+HP 아래 보유 현황 패널 (도트 게이지). "Lv UP!" 도트 타이틀 + 바운스. MAX 레벨 카드 주황 글로우 + 뱃지. NIGHTFALL 테마 배경 (황혼 하늘, 별, 달, 돌바닥).
+</div>
+</div>
+
+<div class="ver">
+<div class="ver-num">v1.0</div>
+<div class="ver-desc">
+<strong>레벨별 시각 효과 + 맵 구조물 + 보조무기</strong><br>
+무기 Lv1~5 색상·이펙트 단계적 변화. 맵 구조물 3종 (다양한 크기) + 충돌 처리. 보조무기 4종 (직업별 시너지, +20% 보너스). ESC 일시정지 메뉴. 모바일 가상 조이스틱 + 반응형 UI.
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- Footer -->
+<div style="text-align:center;padding:40px 0;border-top:1px solid var(--border);margin-top:48px;color:var(--text2);font-size:12px">
+<div style="font-family:'Press Start 2P';font-size:16px;color:var(--red);margin-bottom:12px">NIGHTFALL</div>
+Game Design Document v1.0 · 2026-12-29
+</div>
+
+</div>
+</body>
+</html>
