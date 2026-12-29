@@ -1068,20 +1068,93 @@ th,td{padding:8px 10px;min-width:60px}
 </table>
 
 <h3>18-2. 밸런스 조정 이력</h3>
-<div class="highlight red">
-<div class="label">주요 조정</div>
-<ul>
-<li><strong>오라</strong>: 데미지 대폭 상향 (8→15 at Lv1), 쿨다운 단축 (0.8s→0.5s), 타격 시 펄스 이펙트 추가</li>
-<li><strong>회전체</strong>: 반경 축소 (60→40), 개수 증가 (2→3 at Lv1), 판정 크기 확대 (10→14), 회전 속도 증가</li>
-<li><strong>번개</strong>: 쿨다운 단축 (2s→1.5s), HP 낮은 적 우선 타격으로 변경, Lv5 타격수 3→5</li>
-</ul>
-</div>
 
-<h3>18-3. 경험치 & 레벨 곡선</h3>
-<p>다음 레벨 필요 XP = <code>floor(이전 × 1.4) + 5</code></p>
+<h4>Patch 1 — 무기 역할 정립</h4>
+<div class="highlight">
+<div class="label">배경</div>
+<p>오라 데미지가 너무 낮아 타격감 부재, 회전체 빈틈이 커서 실용성 낮음, 번개가 랜덤 타겟이라 처리력 불안정</p>
+</div>
 <table>
-<tr><th>레벨</th><th>1→2</th><th>2→3</th><th>3→4</th><th>4→5</th><th>5→6</th><th>10→11</th></tr>
-<tr><td>필요 XP</td><td>10</td><td>19</td><td>31</td><td>48</td><td>72</td><td>~340</td></tr>
+<tr><th>무기</th><th>변경 전</th><th>변경 후</th><th>사유</th></tr>
+<tr><td>오라</td><td>dmg 8, cd 0.8s</td><td>dmg 15, cd 0.5s, 펄스 이펙트</td><td>타격감 + 데미지 상향</td></tr>
+<tr><td>회전체</td><td>2개, 반경 60, 판정 10</td><td>3개, 반경 40, 판정 14</td><td>빈틈 해소, 근접 보호력 강화</td></tr>
+<tr><td>번개</td><td>cd 2s, 랜덤 타겟, Lv5 3타</td><td>cd 1.5s, HP낮은 적 우선, Lv5 5타</td><td>마무리 역할 명확화</td></tr>
+</table>
+
+<h4>Patch 2 — 레벨 곡선 완화 + 패시브 상향<span class="tag v2">v2.1</span></h4>
+<div class="highlight">
+<div class="label">배경</div>
+<p>후반 레벨업이 너무 느려 무기 진화 조합 도달이 비현실적. 패시브 수치가 낮아 후반 체감 부족</p>
+</div>
+<table>
+<tr><th>항목</th><th>변경 전</th><th>변경 후</th><th>사유</th></tr>
+<tr><td>레벨업 공식</td><td>×1.4 + 5 (무제한)</td><td>×1.25 + 3 (상한 200)</td><td>후반 레벨업 가속, 진화 도달 현실화</td></tr>
+<tr><td>이동속도</td><td>+15%/Lv (Lv5=75%)</td><td>+20%/Lv (Lv5=100%)</td><td>후반 회피력 체감 강화</td></tr>
+<tr><td>최대체력</td><td>+20/Lv (Lv5=+100)</td><td>+30/Lv (Lv5=+150)</td><td>후반 생존력 보강</td></tr>
+<tr><td>공격속도</td><td>+12%/Lv (Lv5=60%)</td><td>+18%/Lv (Lv5=90%)</td><td>후반 DPS 체감 강화</td></tr>
+<tr><td>공격력</td><td>+15%/Lv (Lv5=75%)</td><td>+20%/Lv (Lv5=100%)</td><td>후반 DPS 체감 강화</td></tr>
+<tr><td>탱커 XP</td><td>8</td><td>12</td><td>고난도 적 보상 증가</td></tr>
+<tr><td>치유사 XP</td><td>6</td><td>8</td><td>우선 처치 보상 증가</td></tr>
+<tr><td>엘리트 XP</td><td>10</td><td>15</td><td>고난도 적 보상 증가</td></tr>
+</table>
+
+<h4>Patch 3 — 전체 밸런스 재조정<span class="tag v2">v2.2</span></h4>
+<div class="highlight">
+<div class="label">배경</div>
+<p>오라 Lv5+공격력 패시브 조합이 압도적. 기사가 너무 안전. 신규 무기(화염벽/부메랑)가 기존 무기 대비 약함. 후반 적 스케일링이 플레이어 성장 속도를 따라가지 못함</p>
+</div>
+<table>
+<tr><th>항목</th><th>변경 전</th><th>변경 후</th><th>사유</th></tr>
+<tr><td>오라 Lv5 쿨다운</td><td>0.3s</td><td>0.4s</td><td>AoE DPS 하향</td></tr>
+<tr><td>오라 Lv5 데미지</td><td>50</td><td>42</td><td>풀빌드 시 과도한 데미지 완화</td></tr>
+<tr><td>마법사 경험치</td><td>+20%</td><td>+15%</td><td>다른 캐릭터 대비 성장 격차 완화</td></tr>
+<tr><td>기사 방어력</td><td>30%</td><td>25%</td><td>과도한 생존력 완화</td></tr>
+<tr><td>화염벽 (Lv1~5)</td><td>10/14/18/24/32</td><td>14/20/26/34/40</td><td>기존 무기 대비 경쟁력 확보</td></tr>
+<tr><td>부메랑 (Lv1~5)</td><td>18/24/28/34/42</td><td>22/30/36/44/50</td><td>관통 역할에 맞는 데미지 보장</td></tr>
+<tr><td>적 스케일링</td><td>선형 (1+t/30)</td><td>5분 이후 1.5배 가속</td><td>후반 긴장감 유지</td></tr>
+<tr><td>지뢰 수명</td><td>무제한</td><td>15초</td><td>맵 오염 방지, 전략적 설치 유도</td></tr>
+</table>
+
+<h4>Patch 3 — 선택지 가중치 시스템<span class="tag v2">v2.2</span></h4>
+<div class="highlight">
+<div class="label">배경</div>
+<p>레벨업 시 완전 랜덤이라 보유 무기 강화 선택지가 안 나와 빌드 집중이 어려움</p>
+</div>
+<table>
+<tr><th>선택지 유형</th><th>가중치</th><th>설명</th></tr>
+<tr><td>진화</td><td>×10</td><td>조건 충족 시 거의 확정 등장</td></tr>
+<tr><td>보유 무기/패시브 업그레이드</td><td>×3</td><td>빌드 집중 유도</td></tr>
+<tr><td>시너지 보조무기 (신규)</td><td>×2</td><td>직업 정체성 강화</td></tr>
+<tr><td>신규 무기/패시브</td><td>×1</td><td>기본 (다양성 보장)</td></tr>
+</table>
+
+<h3>18-3. 경험치 & 레벨 곡선<span class="tag v2">v2.2</span></h3>
+<p>다음 레벨 필요 XP = <code>min(200, floor(이전 × 1.25) + 3)</code></p>
+<table>
+<tr><th>레벨</th><th>1→2</th><th>3→4</th><th>5→6</th><th>7→8</th><th>9→10</th><th>12→13</th><th>14+</th></tr>
+<tr><td>필요 XP</td><td>10</td><td>19</td><td>33</td><td>54</td><td>87</td><td>176</td><td>200 (상한)</td></tr>
+</table>
+
+<h3>18-4. 적별 경험치 드롭<span class="tag v2">v2.2</span></h3>
+<table>
+<tr><th>적</th><th>XP</th><th>적</th><th>XP</th></tr>
+<tr><td>빠른</td><td>2</td><td>분열</td><td>5</td></tr>
+<tr><td>일반</td><td>3</td><td>보호막</td><td>5</td></tr>
+<tr><td>자폭</td><td>3</td><td>화염(성채)</td><td>5</td></tr>
+<tr><td>원거리</td><td>4</td><td>치유사</td><td>8</td></tr>
+<tr><td>독(숲)</td><td>4</td><td>탱커</td><td>12</td></tr>
+<tr><td>엘리트</td><td>15</td><td>보스 1~5</td><td>50~800</td></tr>
+</table>
+
+<h3>18-5. 난이도 스케일링<span class="tag v2">v2.2</span></h3>
+<p>난이도 계수 = <code>1 + (경과시간 / 30)</code>, <strong>5분 이후 ×1.5 가속</strong></p>
+<table>
+<tr><th>시간</th><th>난이도 계수</th><th>스폰 주기</th><th>적 HP 체감</th></tr>
+<tr><td>0~1분</td><td>1.0 ~ 3.0</td><td>2.0s → 0.7s</td><td>기본</td></tr>
+<tr><td>1~3분</td><td>3.0 ~ 7.0</td><td>0.7s → 0.3s</td><td>보통</td></tr>
+<tr><td>3~5분</td><td>7.0 ~ 11.0</td><td>0.3s</td><td>단단함</td></tr>
+<tr><td>5~8분</td><td>16.5 ~ 25.5</td><td>0.3s</td><td>매우 단단함 (1.5x 가속)</td></tr>
+<tr><td>8분+</td><td>25.5+</td><td>0.3s</td><td>극한</td></tr>
 </table>
 </div>
 
@@ -1196,13 +1269,26 @@ HP 아래 보유 현황 패널 (도트 게이지). "Lv UP!" 도트 타이틀 + �
 </div>
 </div>
 
+<div class="ver">
+<div class="ver-num">v2.2</div>
+<div class="ver-desc">
+<strong>전체 밸런스 재조정</strong><br>
+<em>레벨 곡선:</em> 배율 1.4→1.25, 증가량 +5→+3, 상한 200 도입. 후반 레벨업 가속으로 진화 조합 도달 현실화.<br>
+<em>패시브 상향:</em> 이동속도 15→20%, 최대체력 +20→+30, 공격속도 12→18%, 공격력 15→20%.<br>
+<em>무기 밸런스:</em> 오라 Lv5 너프 (dmg 50→42, cd 0.3→0.4s). 화염벽 상향 (10~32→14~40). 부메랑 상향 (18~42→22~50).<br>
+<em>캐릭터:</em> 기사 방어력 30→25%. 마법사 경험치 20→15%.<br>
+<em>적 스케일링:</em> 5분 이후 1.5배 가속. 탱커/치유사/엘리트 XP 상향.<br>
+<em>시스템:</em> 레벨업 선택지 가중치 도입 (보유 무기 ×3, 진화 ×10). 지뢰 15초 수명. Fire 연쇄폭발 무한루프 수정. 오브젝트 풀 상한 도입. 원거리 엔티티 자동 디스폰.
+</div>
+</div>
+
 </div>
 </div>
 
 <!-- Footer -->
 <div style="text-align:center;padding:40px 0;border-top:1px solid var(--border);margin-top:48px;color:var(--text2);font-size:12px">
 <div style="font-family:'Press Start 2P';font-size:16px;color:var(--red);margin-bottom:12px">NIGHTFALL</div>
-Game Design Document v2.0 · 2026-12-29
+Game Design Document v2.2 · 2026-12-29
 </div>
 
 </div>

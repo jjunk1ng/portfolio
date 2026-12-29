@@ -593,7 +593,7 @@ document.body.appendChild(pb);
 }
 
 // Object pool
-function createPool(){return{items:[],get(){for(let i=0;i<this.items.length;i++){if(!this.items[i].active){this.items[i].active=true;return this.items[i]}}const item={active:true};this.items.push(item);return item},forEach(fn){const arr=this.items;for(let i=0;i<arr.length;i++)if(arr[i].active)fn(arr[i])},count(){let c=0;for(let i=0;i<this.items.length;i++)if(this.items[i].active)c++;return c}}}
+function createPool(maxSize){return{items:[],max:maxSize||9999,get(){for(let i=0;i<this.items.length;i++){if(!this.items[i].active){this.items[i].active=true;return this.items[i]}}if(this.items.length>=this.max){this.items[0].active=true;return this.items[0]}const item={active:true};this.items.push(item);return item},forEach(fn){const arr=this.items;for(let i=0;i<arr.length;i++)if(arr[i].active)fn(arr[i])},count(){let c=0;for(let i=0;i<this.items.length;i++)if(this.items[i].active)c++;return c}}}
 
 // Weapon definitions
 const WEAPONS={
@@ -615,10 +615,10 @@ landmine:{name:'지뢰',desc:'주기적으로 지뢰 설치, 적 접근 시 폭�
 upgDesc:['데미지+15, 최대+1','데미지+10, 폭발+10, 최대+1','데미지+15, 최대+1','데미지+20, 폭발+20, 최대+2']}
 };
 const PASSIVES={
-speed:{name:'이동 속도',desc:'이동 속도 +15%',level:0,maxLv:5},
-maxHp:{name:'최대 체력',desc:'최대 HP +20',level:0,maxLv:5},
-atkSpeed:{name:'공격 속도',desc:'공격 속도 +12%',level:0,maxLv:5},
-damage:{name:'공격력',desc:'전체 데미지 +15%',level:0,maxLv:5},
+speed:{name:'이동 속도',desc:'이동 속도 +20%',level:0,maxLv:5},
+maxHp:{name:'최대 체력',desc:'최대 HP +30',level:0,maxLv:5},
+atkSpeed:{name:'공격 속도',desc:'공격 속도 +18%',level:0,maxLv:5},
+damage:{name:'공격력',desc:'전체 데미지 +20%',level:0,maxLv:5},
 };
 
 const EVOLUTIONS={
@@ -648,12 +648,12 @@ upgDesc:['데미지 +4','소환수 +1, 데미지 +2','데미지 +4, 공격속도
 const CHARACTERS=[
 {id:'knight',name:'기사',icon:'🛡️',color:'#4af',
 weapon:'projectile',weaponName:'투사체',subWeapon:'shieldBash',
-passive:'방어력 +30%',passiveKey:'defense',passiveVal:0.3,
+passive:'방어력 +25%',passiveKey:'defense',passiveVal:0.25,
 desc:'균형 잡힌 능력치의 입문용 캐릭터. 받는 데미지가 감소합니다.',
 stats:{hp:120,speed:200}},
 {id:'mage',name:'마법사',icon:'🔮',color:'#c6f',
 weapon:'lightning',weaponName:'번개',subWeapon:'magicCircle',
-passive:'경험치 +20%',passiveKey:'xpBonus',passiveVal:0.2,
+passive:'경험치 +15%',passiveKey:'xpBonus',passiveVal:0.15,
 desc:'빠른 성장으로 후반에 강해지는 캐릭터. 경험치를 더 많이 획득합니다.',
 stats:{hp:80,speed:210}},
 {id:'monk',name:'수도승',icon:'👊',color:'#fa4',
@@ -1329,7 +1329,7 @@ player={x:0,y:0,hp:c.stats.hp,maxHp:c.stats.hp,speed:c.stats.speed*spMult,
 level:1,xp:0,xpNext:10,invTime:0,dmgMult:1,atkMult:1,
 color:c.color,charId:c.id,
 facing:1,walking:false,walkTimer:0};
-enemies=createPool();projectiles=createPool();gems=createPool();particles=createPool();floatingTexts=createPool();mapItems=createPool();magicCircles=createPool();
+enemies=createPool(200);projectiles=createPool(100);gems=createPool(200);particles=createPool(300);floatingTexts=createPool(50);mapItems=createPool(20);magicCircles=createPool(10);
 fireTrail=createPool();boomerangs=createPool();mines=createPool();enemyProjectiles=createPool();
 eliteTimer=0;playerEvolutions=[];player._lastTrailX=0;player._lastTrailY=0;
 gameTime=0;kills=0;spawnTimer=0;difficulty=1;screenShake=0;itemSpawnTimer=15;
@@ -1378,6 +1378,7 @@ requestAnimationFrame(loop);
 function update(dt){
 gameTime+=dt;
 difficulty=1+gameTime/30;
+if(gameTime>300)difficulty*=1.5; // 5분 이후 적 스케일링 1.5배 가속
 
 // Achievement check (throttled 1s)
 achievementTimer-=dt;
@@ -1426,7 +1427,7 @@ if(keys['d']||keys['D']||keys['ArrowRight']||keys['KeyD'])dx=1;
 if(joystick.active){dx+=joystick.dx;dy+=joystick.dy;}
 if(dx||dy){
 const len=Math.sqrt(dx*dx+dy*dy);
-const spd=player.speed*(1+PASSIVES.speed.level*0.15)*(1+(charPassive.speedBonus||0));
+const spd=player.speed*(1+PASSIVES.speed.level*0.20)*(1+(charPassive.speedBonus||0));
 const nx=player.x+dx/len*spd*dt;
 const ny=player.y+dy/len*spd*dt;
 const pr=10; // player half-size
@@ -1487,8 +1488,8 @@ spawnEnemy();
 }
 
 // Weapon updates
-player.dmgMult=1+PASSIVES.damage.level*0.15;
-player.atkMult=1+PASSIVES.atkSpeed.level*0.12;
+player.dmgMult=1+PASSIVES.damage.level*0.20;
+player.atkMult=1+PASSIVES.atkSpeed.level*0.18;
 orbitHitTimer+=dt;
 if(auraPulse>0)auraPulse=Math.max(0,auraPulse-dt*5);
 updateWeapons(dt);
@@ -1509,8 +1510,11 @@ if(p.pierce<=0)p.active=false;
 });
 });
 
-// Enemies move + contact damage
+// Enemies move + contact damage + despawn far enemies
 enemies.forEach(e=>{
+// Despawn enemies too far from player (performance)
+const farDx=e.x-player.x,farDy=e.y-player.y;
+if(farDx*farDx+farDy*farDy>2000*2000&&!e.isBoss){e.active=false;return}
 if(e.isBoss&&e.patternState==='charging')return;
 // Slow effect
 if(e.slowTimer>0){e.slowTimer-=dt;if(e.slowTimer<=0)e.slowMult=1;}
@@ -1651,9 +1655,10 @@ spawnElite();
 }
 }
 
-// Gems pickup
+// Gems pickup + despawn far gems
 gems.forEach(g=>{
 const ddx=player.x-g.x,ddy=player.y-g.y;
+if(ddx*ddx+ddy*ddy>1500*1500){g.active=false;return}
 const dist=Math.sqrt(ddx*ddx+ddy*ddy);
 const magnetRange=100*(charPassive.magnetRange||1);
 if(dist<magnetRange){
@@ -1875,13 +1880,13 @@ Object.assign(e,{x,y,r:12,speed:60+diff*5,hp:30+diff*8,maxHp:30+diff*8,dmg:8+Mat
 }else if(type==='fast'){
 Object.assign(e,{x,y,r:8,speed:120+diff*8,hp:15+diff*4,maxHp:15+diff*4,dmg:5+Math.floor(diff*0.5),color:'#e82',xp:2,type:'fast',isBoss:false});
 }else if(type==='tank'){
-Object.assign(e,{x,y,r:20,speed:35+diff*3,hp:80+diff*20,maxHp:80+diff*20,dmg:15+Math.floor(diff*2),color:'#a4e',xp:8,type:'tank',isBoss:false});
+Object.assign(e,{x,y,r:20,speed:35+diff*3,hp:80+diff*20,maxHp:80+diff*20,dmg:15+Math.floor(diff*2),color:'#a4e',xp:12,type:'tank',isBoss:false});
 }else if(type==='ranged'){
 Object.assign(e,{x,y,r:10,speed:50,hp:20+diff*5,maxHp:20+diff*5,dmg:5,projDmg:10,color:'#4cc',xp:4,type:'ranged',isBoss:false,shootTimer:2});
 }else if(type==='exploder'){
 Object.assign(e,{x,y,r:8,speed:150,hp:10+diff*3,maxHp:10+diff*3,dmg:5,explodeDmg:20,color:'#f42',xp:3,type:'exploder',isBoss:false,fuseTimer:0});
 }else if(type==='healer'){
-Object.assign(e,{x,y,r:10,speed:45,hp:25+diff*5,maxHp:25+diff*5,dmg:5,color:'#4e8',xp:6,type:'healer',isBoss:false,healTimer:2});
+Object.assign(e,{x,y,r:10,speed:45,hp:25+diff*5,maxHp:25+diff*5,dmg:5,color:'#4e8',xp:8,type:'healer',isBoss:false,healTimer:2});
 }else if(type==='splitter'){
 Object.assign(e,{x,y,r:12,speed:55,hp:50+diff*10,maxHp:50+diff*10,dmg:8,color:'#da6',xp:5,type:'splitter',isBoss:false,canSplit:true});
 }else if(type==='shielded'){
@@ -1910,7 +1915,7 @@ spawnEnemy.call(null);// reuse to set base stats, but we override
 // Actually, just set directly:
 const diff=difficulty;
 const hp=(30+diff*8)*3;
-Object.assign(e,{x,y,r:16,speed:60+diff*5,hp,maxHp:hp,dmg:12,color:'#ff0',xp:10,type:type,isBoss:false,isElite:true});
+Object.assign(e,{x,y,r:16,speed:60+diff*5,hp,maxHp:hp,dmg:12,color:'#ff0',xp:15,type:type,isBoss:false,isElite:true});
 e.r=e.r||16;
 const ft=floatingTexts.get();
 Object.assign(ft,{x,y:y-30,text:'⚠ 엘리트!',life:1.5,color:'#ff0',big:false});
@@ -1963,7 +1968,7 @@ if(pd2<80*80&&player.invTime<=0){
 let fireDmg=15;if(charPassive.defense)fireDmg=Math.floor(fireDmg*(1-charPassive.defense));
 player.hp-=fireDmg;player.invTime=0.3;if(player.hp<=0)gameOver();
 }
-enemies.forEach(e2=>{if(e2===e||!e2.active)return;
+enemies.forEach(e2=>{if(e2===e||!e2.active||e2.type==='fire')return;
 const fd2=(e2.x-e.x)**2+(e2.y-e.y)**2;
 if(fd2<80*80)damageEnemy(e2,15);});
 }
@@ -2037,9 +2042,9 @@ if(WEAPONS.aura.level>0){
 weaponTimers.aura-=dt*atkMult;
 if(weaponTimers.aura<=0){
 const w=WEAPONS.aura;
-const cd=[0,0.5,0.5,0.4,0.4,0.3][w.level];
+const cd=[0,0.5,0.5,0.4,0.4,0.4][w.level];
 const radius=[0,80,100,100,130,150][w.level];
-const dmg=[0,15,23,30,35,50][w.level];
+const dmg=[0,15,23,30,35,42][w.level];
 weaponTimers.aura=cd;
 const r2=radius*radius;
 let hitCount=0;
@@ -2127,7 +2132,7 @@ spawnParticles(chainTargets[ci].x,chainTargets[ci].y,3,'#ff0');
 // Firewall
 if(WEAPONS.firewall.level>0){
 const lv=WEAPONS.firewall.level;
-const dmg=[0,10,14,18,24,32][lv];
+const dmg=[0,14,20,26,34,40][lv];
 const width=[0,20,24,24,30,36][lv];
 const dur=[0,2,2,3,3,4][lv];
 const isEvolved=playerEvolutions.includes('inferno');
@@ -2184,7 +2189,7 @@ weaponTimers.boomerang-=dt*atkMult;
 if(weaponTimers.boomerang<=0){
 const lv=WEAPONS.boomerang.level;
 weaponTimers.boomerang=1.8;
-const dmg=[0,18,24,28,34,42][lv];
+const dmg=[0,22,30,36,44,50][lv];
 const range=[0,200,220,220,260,300][lv];
 const count=[0,1,1,2,2,3][lv];
 const isEvolved=playerEvolutions.includes('glaive');
@@ -2248,12 +2253,13 @@ weaponTimers.landmine=3;
 const maxMines=[0,3,4,5,6,8][lv];
 if(mines.count()<maxMines){
 const m=mines.get();
-Object.assign(m,{x:player.x,y:player.y,armed:false,armTimer:0.5,
+Object.assign(m,{x:player.x,y:player.y,armed:false,armTimer:0.5,life:15,
 dmg:[0,40,55,65,80,100][lv],blast:[0,50,50,60,60,80][lv]});
 }
 }
 mines.forEach(m=>{
 if(!m.armed){m.armTimer-=dt;if(m.armTimer<=0)m.armed=true;return}
+m.life-=dt;if(m.life<=0){m.active=false;spawnParticles(m.x,m.y,3,'#666');return}
 let exploded=false;
 enemies.forEach(e=>{
 if(exploded)return;
@@ -2405,7 +2411,7 @@ Object.assign(p,{x:fx,y:fy,vx:Math.cos(da)*280,vy:Math.sin(da)*280,r:3,life:1,dm
 function levelUp(){
 player.level++;
 player.xp-=player.xpNext;
-player.xpNext=Math.floor(player.xpNext*1.4)+5;
+player.xpNext=Math.min(200,Math.floor(player.xpNext*1.25)+3);
 player.hp=player.maxHp;
 playSound(800,0.3,0.12,'sine');
 state='levelup';
@@ -2422,8 +2428,8 @@ const count=[1,1,1,1,1,2];
 return{dmg:dmg[lv],cd:cd[lv],pierce:1+pierce[lv],count:count[lv]};
 }
 if(key==='aura'){
-const dmg=[0,15,23,30,35,50];
-const cd=[0,0.5,0.5,0.4,0.4,0.3];
+const dmg=[0,15,23,30,35,42];
+const cd=[0,0.5,0.5,0.4,0.4,0.4];
 const radius=[0,80,100,100,130,150];
 return{dmg:dmg[lv],cd:cd[lv],radius:radius[lv]};
 }
@@ -2456,7 +2462,7 @@ const dmg=[0,10,14,16,20,25],count=[0,1,1,2,2,3],rate=[0,1.2,1.2,1.2,1.5,1.8];
 return{dmg:dmg[lv],count:count[lv],rate:rate[lv]};
 }
 if(key==='firewall'){
-const dmg=[0,10,14,18,24,32],width=[0,20,24,24,30,36],dur=[0,2,2,3,3,4];
+const dmg=[0,14,20,26,34,40],width=[0,20,24,24,30,36],dur=[0,2,2,3,3,4];
 return{dmg:dmg[lv],width:width[lv],dur:dur[lv]};
 }
 if(key==='frost'){
@@ -2464,7 +2470,7 @@ const dmg=[0,12,18,22,28,35],radius=[0,90,100,100,120,140],slow=[0,30,30,40,40,4
 return{dmg:dmg[lv],radius:radius[lv],slow:slow[lv]};
 }
 if(key==='boomerang'){
-const dmg=[0,18,24,28,34,42],range=[0,200,220,220,260,300],count=[0,1,1,2,2,3];
+const dmg=[0,22,30,36,44,50],range=[0,200,220,220,260,300],count=[0,1,1,2,2,3];
 return{dmg:dmg[lv],range:range[lv],count:count[lv]};
 }
 if(key==='landmine'){
@@ -2491,10 +2497,10 @@ return '';
 }
 
 function getPassiveStats(key,lv){
-if(key==='speed')return `이동속도 +${lv*15}%`;
-if(key==='maxHp')return `최대 HP +${lv*20}`;
-if(key==='atkSpeed')return `공격속도 +${lv*12}%`;
-if(key==='damage')return `데미지 +${lv*15}%`;
+if(key==='speed')return `이동속도 +${lv*20}%`;
+if(key==='maxHp')return `최대 HP +${lv*30}`;
+if(key==='atkSpeed')return `공격속도 +${lv*18}%`;
+if(key==='damage')return `데미지 +${lv*20}%`;
 return '';
 }
 
@@ -2781,8 +2787,25 @@ if(WEAPONS[ev.requires.weapon]&&WEAPONS[ev.requires.weapon].level>=5
 options.push({type:'evolution',key:ek});
 }
 }
-options.sort(()=>Math.random()-0.5);
-options=options.slice(0,3);
+// Weighted selection: owned upgrades + evolutions have higher priority
+options.forEach(o=>{
+if(o.type==='evolution')o._w=10;
+else if(o.type==='weaponUp'||o.type==='subWeaponUp')o._w=3;
+else if(o.type==='passive'&&PASSIVES[o.key].level>0)o._w=3;
+else if(o.type==='subWeapon'&&selectedChar&&selectedChar.subWeapon===o.key)o._w=2;
+else o._w=1;
+});
+// Weighted shuffle: pick 3
+let picked=[];
+while(picked.length<3&&options.length>0){
+let total=options.reduce((s,o)=>s+o._w,0);
+let r=Math.random()*total;
+for(let i=0;i<options.length;i++){
+r-=options[i]._w;
+if(r<=0){picked.push(options.splice(i,1)[0]);break;}
+}
+}
+options=picked;
 if(options.length===0){state='playing';domLevelUp.style.display='none';return}
 options.forEach(opt=>{
 const el=document.createElement('div');
@@ -2889,7 +2912,7 @@ SUB_WEAPONS[opt.key].level=1;
 SUB_WEAPONS[opt.key].level++;
 }else if(opt.type==='passive'){
 PASSIVES[opt.key].level++;
-if(opt.key==='maxHp'){player.maxHp+=20;player.hp=Math.min(player.hp+20,player.maxHp)}
+if(opt.key==='maxHp'){player.maxHp+=30;player.hp=Math.min(player.hp+30,player.maxHp)}
 if(!playerPassives.includes(opt.key))playerPassives.push(opt.key);
 }else if(opt.type==='evolution'){
 playerEvolutions.push(opt.key);
