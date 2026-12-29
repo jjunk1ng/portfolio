@@ -7,10 +7,12 @@ import Lightbox from "@/components/Lightbox";
 
 export default function ProjectItemAccordion({
   item,
+  defaultExpanded = false,
 }: {
   item: ProjectItem;
+  defaultExpanded?: boolean;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
 
   return (

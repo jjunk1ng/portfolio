@@ -63,7 +63,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       {project.items.length > 0 ? (
         <div className="space-y-4">
           {project.items.map((item) => (
-            <ProjectItemAccordion key={item.id} item={item} />
+            <ProjectItemAccordion key={item.id} item={item} defaultExpanded={project.items.length === 1} />
           ))}
         </div>
       ) : (
