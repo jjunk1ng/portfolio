@@ -109,6 +109,11 @@ position:relative;overflow:hidden;
 #levelUpScreen .choice .arrow{color:#ff0;font-size:12px;margin:4px 0}
 #levelUpScreen .choice .next{font-size:7px;color:#4f8;font-weight:bold}
 #levelUpScreen .choice .desc{font-size:7px;color:#aaa;margin-top:6px;font-style:normal}
+#levelUpScreen .choice .cat-tag{font-size:6px;padding:2px 6px;margin-bottom:6px;display:inline-block;letter-spacing:1px}
+#levelUpScreen .choice .cat-tag.cat-weapon{background:rgba(255,255,0,0.15);color:#ff0;border:1px solid rgba(255,255,0,0.3)}
+#levelUpScreen .choice .cat-tag.cat-sub{background:rgba(0,238,238,0.15);color:#0ee;border:1px solid rgba(0,238,238,0.3)}
+#levelUpScreen .choice .cat-tag.cat-passive{background:rgba(68,255,136,0.15);color:#4f8;border:1px solid rgba(68,255,136,0.3)}
+#levelUpScreen .choice .cat-tag.cat-evo{background:rgba(255,215,0,0.2);color:#ffd700;border:1px solid rgba(255,215,0,0.4)}
 /* Max level card */
 #levelUpScreen .choice.max-lv{
 border-color:#f84;background:#1a0a00;
@@ -314,6 +319,42 @@ transition:top 0.4s ease-out;white-space:nowrap;
 #achievementToast.show{top:20px}
 
 /* === MOBILE RESPONSIVE === */
+/* === PC (large screen) === */
+@media(min-width:769px) and (pointer:fine){
+#startScreen h1{font-size:48px}
+#startScreen .subtitle{font-size:11px}
+#startScreen .char-title{font-size:14px}
+#startScreen .char .cname{font-size:14px}
+#startScreen .char .cweapon,#startScreen .char .cpassive{font-size:9px}
+#startScreen .char .cdesc{font-size:9px}
+#startScreen .char .stat{font-size:9px}
+#startScreen button{font-size:14px;padding:16px 48px}
+#hud .row{font-size:12px}
+#hpBar{width:200px;height:10px}
+#xpBar{height:6px}
+#buildPanel .build-item{font-size:10px;padding:5px 10px}
+#buildPanel .build-item .bi-icon{font-size:13px}
+#buildPanel .build-item .bi-name{font-size:10px}
+#buildPanel .build-item .bi-dot{width:6px;height:6px}
+#buildPanel .build-label{font-size:9px}
+#levelUpScreen .lvup-title{font-size:36px}
+#levelUpScreen .lvup-sub{font-size:10px}
+#levelUpScreen .choice{width:300px;padding:20px 22px}
+#levelUpScreen .choice h3{font-size:13px}
+#levelUpScreen .choice .current{font-size:9px}
+#levelUpScreen .choice .arrow{font-size:16px}
+#levelUpScreen .choice .next{font-size:9px}
+#levelUpScreen .choice .desc{font-size:9px}
+#levelUpScreen .choice .cat-tag{font-size:8px}
+#gameOverScreen h1{font-size:32px}
+#gameOverScreen .stats{font-size:14px}
+#gameOverScreen button{font-size:14px;padding:16px 48px}
+#pauseScreen h2{font-size:28px}
+#pauseScreen .pause-sub{font-size:9px}
+#pauseScreen button{font-size:12px;padding:14px 0}
+#bossBar .name{font-size:10px}
+}
+
 @media(max-width:768px),(pointer:coarse){
 #levelUpScreen{padding:16px;overflow-y:auto}
 #levelUpScreen .lvup-title{font-size:20px;margin-bottom:12px}
@@ -498,13 +539,14 @@ const BOSS_SCHEDULE=[
 // Input
 addEventListener('keydown',e=>{
 keys[e.key]=true;
+keys[e.code]=true;
 if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
 if(e.key==='Escape'){
 if(state==='playing')pauseGame();
 else if(state==='paused')resumeGame();
 }
 });
-addEventListener('keyup',e=>{keys[e.key]=false});
+addEventListener('keyup',e=>{keys[e.key]=false;keys[e.code]=false});
 
 // Mobile touch input
 if(isMobile){
@@ -1377,10 +1419,10 @@ if(sp.life<=0)stageParticles.splice(si,1);
 
 // Player movement
 let dx=0,dy=0;
-if(keys['w']||keys['W']||keys['ArrowUp'])dy=-1;
-if(keys['s']||keys['S']||keys['ArrowDown'])dy=1;
-if(keys['a']||keys['A']||keys['ArrowLeft'])dx=-1;
-if(keys['d']||keys['D']||keys['ArrowRight'])dx=1;
+if(keys['w']||keys['W']||keys['ArrowUp']||keys['KeyW'])dy=-1;
+if(keys['s']||keys['S']||keys['ArrowDown']||keys['KeyS'])dy=1;
+if(keys['a']||keys['A']||keys['ArrowLeft']||keys['KeyA'])dx=-1;
+if(keys['d']||keys['D']||keys['ArrowRight']||keys['KeyD'])dx=1;
 if(joystick.active){dx+=joystick.dx;dy+=joystick.dy;}
 if(dx||dy){
 const len=Math.sqrt(dx*dx+dy*dy);
@@ -2769,6 +2811,7 @@ if(isSynergy)html+='<div class="synergy-badge">★ 시너지</div>';
 if(opt.type==='weapon'){
 const w=WEAPONS[opt.key];
 const next=getWeaponStats(opt.key,1);
+html+=`<div class="cat-tag cat-weapon">무기</div>`;
 html+=`<h3>${w.name} (신규)</h3>`;
 html+=`<div class="desc">${w.desc}</div>`;
 html+=`<div class="arrow">▼</div>`;
@@ -2778,6 +2821,7 @@ const w=WEAPONS[opt.key];
 const cur=getWeaponStats(opt.key,curLv);
 const next=getWeaponStats(opt.key,nextLv);
 const maxTag=isMaxUpgrade?' ★MAX':'';
+html+=`<div class="cat-tag cat-weapon">무기</div>`;
 html+=`<h3>${w.name} Lv${nextLv}${maxTag}</h3>`;
 html+=`<div class="current">현재 (Lv${curLv}): ${formatWeaponStat(opt.key,cur)}</div>`;
 html+=`<div class="arrow">▼</div>`;
@@ -2786,7 +2830,8 @@ html+=`<div class="desc">${w.upgDesc[curLv]}</div>`;
 }else if(opt.type==='subWeapon'){
 const sw=SUB_WEAPONS[opt.key];
 const next=getWeaponStats(opt.key,1);
-html+=`<h3>${sw.name} (보조·신규)</h3>`;
+html+=`<div class="cat-tag cat-sub">보조무기</div>`;
+html+=`<h3>${sw.name} (신규)</h3>`;
 html+=`<div class="desc">${sw.desc}</div>`;
 html+=`<div class="arrow">▼</div>`;
 html+=`<div class="next">${formatWeaponStat(opt.key,next)}</div>`;
@@ -2796,6 +2841,7 @@ const sw=SUB_WEAPONS[opt.key];
 const cur=getWeaponStats(opt.key,curLv);
 const next=getWeaponStats(opt.key,nextLv);
 const maxTag=isMaxUpgrade?' ★MAX':'';
+html+=`<div class="cat-tag cat-sub">보조무기</div>`;
 html+=`<h3>${sw.name} Lv${nextLv}${maxTag}</h3>`;
 html+=`<div class="current">현재 (Lv${curLv}): ${formatWeaponStat(opt.key,cur)}</div>`;
 html+=`<div class="arrow">▼</div>`;
@@ -2805,6 +2851,7 @@ if(isSynergy)html+=`<div class="next" style="color:#0ee;margin-top:4px">시너�
 }else if(opt.type==='passive'){
 const p=PASSIVES[opt.key];
 const maxTagP=isMaxUpgrade?' ★MAX':'';
+html+=`<div class="cat-tag cat-passive">패시브</div>`;
 html+=`<h3>${p.name} Lv${nextLv}${maxTagP}</h3>`;
 if(curLv>0){
 html+=`<div class="current">현재: ${getPassiveStats(opt.key,curLv)}</div>`;
@@ -2814,6 +2861,7 @@ html+=`<div class="next">적용 후: ${getPassiveStats(opt.key,nextLv)}</div>`;
 html+=`<div class="desc">${p.desc}</div>`;
 }else if(opt.type==='evolution'){
 const ev=EVOLUTIONS[opt.key];
+html+=`<div class="cat-tag cat-evo">진화</div>`;
 html+=`<h3>★ ${ev.name}</h3>`;
 html+=`<div class="desc">${ev.desc}</div>`;
 html+=`<div class="next" style="color:#ff0;margin-top:6px">${WEAPONS[ev.requires.weapon].name} + ${PASSIVES[ev.requires.passive].name} → 진화!</div>`;
