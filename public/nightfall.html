@@ -379,8 +379,8 @@ cv.addEventListener('touchend',endTouch);
 cv.addEventListener('touchcancel',endTouch);
 // Mobile pause button
 const pb=document.createElement('button');pb.id='mobilePause';
-pb.textContent='▌▌';
-pb.style.cssText='position:absolute;top:52px;left:12px;z-index:100;background:#111;color:#fff;border:2px solid #444;font-family:"Press Start 2P",monospace;font-size:12px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:2px 2px 0 #000;line-height:1;';
+pb.innerHTML='<span style="display:block;text-align:center;line-height:1">▌▌</span>';
+pb.style.cssText='position:absolute;top:52px;left:12px;z-index:100;background:#111;color:#fff;border:2px solid #444;font-family:"Press Start 2P",monospace;font-size:10px;width:36px;height:36px;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:2px 2px 0 #000;padding:0;';
 pb.onclick=()=>{if(state==='playing')pauseGame();else if(state==='paused')resumeGame();};
 document.body.appendChild(pb);
 }
@@ -793,6 +793,8 @@ domGameOver.style.display='none';
 domHud.style.display='block';
 domBossBar.style.display='none';
 domBuildPanel.style.display='block';
+const mpb=document.getElementById('mobilePause');
+if(mpb)mpb.style.display='flex';
 
 const c=selectedChar;
 charPassive={};
@@ -1917,12 +1919,15 @@ document.getElementById('pauseScreen').style.display='none';
 lastTime=performance.now();
 }
 
+function hideMobilePause(){const mpb=document.getElementById('mobilePause');if(mpb)mpb.style.display='none';}
+
 function quitToTitle(){
 state='menu';
 document.getElementById('pauseScreen').style.display='none';
 domHud.style.display='none';
 domBossBar.style.display='none';
 domBuildPanel.style.display='none';
+hideMobilePause();
 domStart.style.display='flex';
 requestAnimationFrame(menuRender);
 }
@@ -1932,6 +1937,7 @@ state='gameover';
 domHud.style.display='none';
 domBossBar.style.display='none';
 domBuildPanel.style.display='none';
+hideMobilePause();
 domGameOver.style.display='flex';
 const m=Math.floor(gameTime/60),s=Math.floor(gameTime%60);
 document.getElementById('goTime').textContent=`${m}분 ${s}초`;
