@@ -10,10 +10,11 @@
 body{background:#0a0a1a;overflow:hidden;font-family:'Press Start 2P','Segoe UI',sans-serif;image-rendering:pixelated}
 canvas{display:block}
 #ui{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
-#startScreen,#gameOverScreen,#levelUpScreen{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto}
+#startScreen,#gameOverScreen,#levelUpScreen{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;pointer-events:auto}
+#gameOverScreen,#levelUpScreen{justify-content:center}
 
 /* === START SCREEN (pixel art) === */
-#startScreen{background:#0a0a1a;overflow-y:auto;padding:30px 10px}
+#startScreen{background:#0a0a1a;overflow-y:auto;padding:40px 10px 60px;justify-content:flex-start;min-height:100%}
 #startScreen h1{font-size:36px;color:#e44;text-shadow:3px 3px 0 #600,0 0 20px #e44;margin-bottom:8px;letter-spacing:2px}
 #startScreen .subtitle{color:#888;font-size:8px;margin-bottom:20px;letter-spacing:1px}
 #startScreen .char-title{color:#ff0;font-size:11px;margin-bottom:14px;text-shadow:1px 1px 0 #660}
@@ -182,6 +183,135 @@ box-shadow:3px 3px 0 #000;transition:all 0.08s;
 #pauseScreen button:hover{border-color:#ff0;background:#1a1a00;transform:translate(-1px,-1px);box-shadow:4px 4px 0 #000}
 #pauseScreen button.quit{color:#e44;border-color:#e44}
 #pauseScreen button.quit:hover{background:#1a0000;border-color:#f66}
+#pauseScreen button.codex{color:#ff0;border-color:#ff0}
+#pauseScreen button.codex:hover{background:#1a1a00;border-color:#ff4}
+
+/* Evolved card */
+#levelUpScreen .choice.evolved{
+border-color:#ff0;background:#1a1a00;
+animation:evolvedGlow 1.5s infinite alternate;
+}
+#levelUpScreen .choice.evolved::before{
+content:'★ 진화';position:absolute;top:4px;right:6px;
+font-size:6px;color:#ff0;letter-spacing:1px;
+}
+#levelUpScreen .choice.evolved h3{color:#ff0}
+#levelUpScreen .choice.evolved:hover{border-color:#fff;background:#2a2a00}
+@keyframes evolvedGlow{
+0%{box-shadow:4px 4px 0 #440,0 0 8px rgba(255,255,0,0.1)}
+100%{box-shadow:4px 4px 0 #440,0 0 20px rgba(255,255,0,0.4),0 0 40px rgba(255,200,0,0.15)}
+}
+@keyframes rainbowBorder{
+0%{border-color:#f44}14%{border-color:#f84}28%{border-color:#ff0}42%{border-color:#4f4}57%{border-color:#4ff}71%{border-color:#88f}85%{border-color:#f4f}100%{border-color:#f44}
+}
+
+/* Codex screen */
+#codexScreen{position:absolute;top:0;left:0;width:100%;height:100%;
+display:none;flex-direction:column;align-items:center;
+background:rgba(5,5,15,0.95);pointer-events:auto;z-index:20;
+overflow-y:auto;padding:20px 10px}
+#codexScreen h2{font-size:16px;color:#ff0;margin-bottom:16px;text-shadow:2px 2px 0 #660;letter-spacing:3px}
+#codexScreen .codex-tabs{display:flex;gap:8px;margin-bottom:16px}
+#codexScreen .codex-tab{
+background:#111;color:#888;border:2px solid #333;padding:8px 16px;
+font-size:8px;cursor:pointer;font-family:'Press Start 2P',sans-serif;
+}
+#codexScreen .codex-tab.active{color:#ff0;border-color:#ff0;background:#1a1a00}
+#codexScreen .codex-tab:hover{border-color:#aaa}
+#codexScreen .codex-content{width:100%;max-width:700px}
+#codexScreen .codex-card{
+background:#111;border:2px solid #333;padding:12px;margin-bottom:8px;
+}
+#codexScreen .codex-card h4{font-size:9px;color:#ff0;margin-bottom:6px}
+#codexScreen .codex-card .cdesc{font-size:7px;color:#888;margin-bottom:4px}
+#codexScreen .codex-card .cstats{font-size:7px;color:#aaa;line-height:1.8}
+#codexScreen .codex-card.locked{opacity:0.3;border-color:#222}
+#codexScreen .codex-card.locked h4{color:#555}
+#codexScreen .evo-recipe{display:flex;align-items:center;gap:8px;font-size:8px;color:#aaa}
+#codexScreen .evo-recipe .evo-icon{width:24px;height:24px;border:2px solid #555;display:flex;align-items:center;justify-content:center;font-size:14px}
+#codexScreen .evo-recipe .evo-plus{color:#666;font-size:12px}
+#codexScreen .evo-recipe .evo-equals{color:#ff0;font-size:12px}
+#codexScreen .evo-recipe .evo-result{color:#ff0;font-size:9px}
+#codexScreen .codex-close{
+margin-top:16px;background:#222;color:#fff;border:2px solid #555;
+padding:10px 24px;font-size:9px;cursor:pointer;
+font-family:'Press Start 2P',sans-serif;margin-bottom:20px;
+}
+#codexScreen .codex-close:hover{border-color:#ff0}
+
+/* === STAGE SELECT === */
+#stageScreen{position:absolute;top:0;left:0;width:100%;height:100%;
+display:none;flex-direction:column;align-items:center;justify-content:center;
+background:#0a0a1a;overflow-y:auto;padding:30px 10px;pointer-events:auto}
+#stageScreen h2{font-size:16px;color:#ff0;margin-bottom:6px;text-shadow:2px 2px 0 #660;letter-spacing:3px}
+#stageScreen .stage-sub{font-size:7px;color:#888;margin-bottom:18px}
+#stageScreen .stages{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:600px;margin-bottom:20px}
+#stageScreen .stage-card{
+background:#111;border:3px solid #333;padding:14px 12px;cursor:pointer;
+text-align:center;transition:all 0.1s;box-shadow:4px 4px 0 #000;position:relative;
+}
+#stageScreen .stage-card:hover{border-color:#aaa;background:#1a1a2a}
+#stageScreen .stage-card.selected{border-color:#ff0;background:#1a1a00;box-shadow:4px 4px 0 #440,0 0 15px rgba(255,255,0,0.15)}
+#stageScreen .stage-card.selected::after{
+content:'▶ SELECT';position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+font-size:7px;color:#0a0a1a;background:#ff0;padding:2px 6px;
+}
+#stageScreen .stage-card.locked{opacity:0.4;cursor:default;pointer-events:none}
+#stageScreen .stage-card.locked::before{
+content:'🔒';position:absolute;top:6px;right:6px;font-size:12px;
+}
+#stageScreen .stage-card .stage-icon{font-size:28px;margin-bottom:8px;display:block}
+#stageScreen .stage-card .stage-name{font-size:10px;color:#fff;margin-bottom:6px}
+#stageScreen .stage-card .stage-diff{font-size:8px;color:#f84;margin-bottom:4px}
+#stageScreen .stage-card .stage-desc{font-size:7px;color:#888;line-height:1.6}
+#stageScreen .stage-card .stage-lock-hint{font-size:7px;color:#666;margin-top:6px;font-style:italic}
+#stageScreen .stage-btns{display:flex;gap:12px}
+#stageScreen button{
+background:#e44;color:#fff;border:none;padding:12px 32px;font-size:11px;cursor:pointer;
+border-radius:0;box-shadow:4px 4px 0 #600;font-family:'Press Start 2P',sans-serif;
+transition:all 0.08s;letter-spacing:1px;
+}
+#stageScreen button:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #600}
+#stageScreen button:disabled{background:#333;color:#666;box-shadow:4px 4px 0 #111;cursor:default;transform:none}
+#stageScreen .back-btn{background:#333;box-shadow:4px 4px 0 #111}
+#stageScreen .back-btn:hover{background:#444;transform:translate(-2px,-2px);box-shadow:6px 6px 0 #111}
+
+/* === ACHIEVEMENT === */
+#achievementScreen{position:absolute;top:0;left:0;width:100%;height:100%;
+display:none;flex-direction:column;align-items:center;
+background:rgba(5,5,15,0.95);pointer-events:auto;z-index:20;
+overflow-y:auto;padding:20px 10px}
+#achievementScreen h2{font-size:16px;color:#ff0;margin-bottom:6px;text-shadow:2px 2px 0 #660;letter-spacing:3px}
+#achievementScreen .ach-count{font-size:8px;color:#888;margin-bottom:16px}
+#achievementScreen .ach-grid{width:100%;max-width:700px}
+#achievementScreen .ach-item{
+background:#111;border:2px solid #333;padding:10px 12px;margin-bottom:6px;
+display:flex;align-items:center;gap:10px;
+}
+#achievementScreen .ach-item.unlocked{border-color:#ff0;background:#1a1a00}
+#achievementScreen .ach-item.unlocked .ach-name{color:#ff0}
+#achievementScreen .ach-item.unlocked .ach-check{color:#4f8}
+#achievementScreen .ach-item .ach-icon{font-size:18px;min-width:28px;text-align:center}
+#achievementScreen .ach-item .ach-info{flex:1}
+#achievementScreen .ach-item .ach-name{font-size:9px;color:#555;margin-bottom:4px}
+#achievementScreen .ach-item .ach-desc{font-size:7px;color:#888}
+#achievementScreen .ach-item .ach-diff{font-size:7px;color:#f84;margin-top:2px}
+#achievementScreen .ach-item .ach-check{font-size:12px;min-width:20px;text-align:center;color:#333}
+#achievementScreen .ach-close{
+margin-top:16px;background:#222;color:#fff;border:2px solid #555;
+padding:10px 24px;font-size:9px;cursor:pointer;
+font-family:'Press Start 2P',sans-serif;margin-bottom:20px;
+}
+#achievementScreen .ach-close:hover{border-color:#ff0}
+
+#achievementToast{
+position:fixed;top:-60px;left:50%;transform:translateX(-50%);
+background:#111;border:3px solid #ff0;padding:10px 20px;
+font-family:'Press Start 2P',sans-serif;font-size:9px;color:#ff0;
+z-index:100;box-shadow:4px 4px 0 #440;
+transition:top 0.4s ease-out;white-space:nowrap;
+}
+#achievementToast.show{top:20px}
 
 /* === MOBILE RESPONSIVE === */
 @media(max-width:768px),(pointer:coarse){
@@ -204,6 +334,10 @@ box-shadow:3px 3px 0 #000;transition:all 0.08s;
 #startScreen .char .cweapon,#startScreen .char .cpassive{font-size:7px}
 #startScreen .char .cdesc{display:none}
 #startScreen .char .stat .b,#startScreen .char .stat{font-size:7px}
+#stageScreen .stages{grid-template-columns:1fr 1fr;gap:10px;max-width:95vw}
+#stageScreen .stage-card .stage-desc{display:none}
+#achievementScreen .ach-item .ach-desc{font-size:8px}
+#achievementScreen .ach-item .ach-name{font-size:10px}
 #pauseScreen button{width:70vw;max-width:260px;padding:16px 0;font-size:11px}
 #hud .row{font-size:10px}
 #buildPanel .build-item{font-size:9px;padding:4px 8px}
@@ -243,6 +377,7 @@ box-shadow:3px 3px 0 #000;transition:all 0.08s;
 <h2>PAUSED</h2>
 <div class="pause-sub">── ESC to resume ──</div>
 <button onclick="resumeGame()">▶ 계속하기</button>
+<button class="codex" onclick="showCodex()">📖 도감</button>
 <button class="quit" onclick="quitToTitle()">✕ 처음으로</button>
 </div>
 <div id="bossBar">
@@ -254,16 +389,44 @@ box-shadow:3px 3px 0 #000;transition:all 0.08s;
 <div class="subtitle">WASD / 방향키로 이동 · 무기 자동 공격</div>
 <div class="char-title">─── 캐릭터 선택 ───</div>
 <div class="chars" id="charSelect"></div>
-<button id="startBtn" onclick="startGame()" disabled>캐릭터를 선택하세요</button>
+<button id="startBtn" onclick="goToStageSelect()" disabled>캐릭터를 선택하세요</button>
+<button id="achBtn" onclick="showAchievements()" style="margin-top:10px;background:#333;box-shadow:4px 4px 0 #111;font-size:9px;padding:10px 24px">🏆 업적</button>
 </div>
+<div id="stageScreen">
+<h2>── 스테이지 선택 ──</h2>
+<div class="stage-sub">도전할 스테이지를 선택하세요</div>
+<div class="stages" id="stageSelect"></div>
+<div class="stage-btns">
+<button class="back-btn" onclick="backToCharSelect()">◀ 뒤로</button>
+<button id="stageBtn" onclick="launchGame()" disabled>스테이지를 선택하세요</button>
+</div>
+</div>
+<div id="achievementScreen">
+<h2>🏆 업적</h2>
+<div class="ach-count" id="achCount"></div>
+<div class="ach-grid" id="achGrid"></div>
+<button class="ach-close" onclick="hideAchievements()">닫기</button>
+</div>
+<div id="achievementToast"></div>
 <div id="gameOverScreen">
 <h1>게임 오버</h1>
 <div class="stats">
+<div id="goStage" style="color:#ff0;margin-bottom:4px"></div>
 <div>생존 시간: <span id="goTime"></span></div>
 <div>처치 수: <span id="goKills"></span></div>
 <div>레벨: <span id="goLevel"></span></div>
 </div>
 <button onclick="backToSelect()">다시 하기</button>
+</div>
+<div id="codexScreen">
+<h2>📖 도감</h2>
+<div class="codex-tabs">
+<div class="codex-tab active" onclick="switchCodexTab('weapons')">무기</div>
+<div class="codex-tab" onclick="switchCodexTab('passives')">패시브</div>
+<div class="codex-tab" onclick="switchCodexTab('evolutions')">진화 족보</div>
+</div>
+<div class="codex-content" id="codexContent"></div>
+<button class="codex-close" onclick="hideCodex()">닫기</button>
 </div>
 <div id="levelUpScreen">
 <div class="lvup-title">Lv UP!</div>
@@ -312,6 +475,8 @@ o.start();o.stop(audioCtx.currentTime+dur);
 // Game state
 let state='menu';
 let player,enemies,projectiles,gems,particles,floatingTexts,mapItems,magicCircles;
+let fireTrail,boomerangs,mines,enemyProjectiles;
+let eliteTimer=0;
 let structures=[];
 let keys={},gameTime,kills,spawnTimer,difficulty,itemSpawnTimer;
 let isMobile='ontouchstart' in window;
@@ -397,7 +562,15 @@ upgDesc:['데미지 +8, 범위 +20','쿨다운 -0.1s, 데미지 +7','범위 +30,
 orbit:{name:'회전체',desc:'플레이어 주변을 회전',color:'#88f',dmg:18,cooldown:0,count:3,radius:40,level:0,maxLv:5,
 upgDesc:['회전체 +1, 판정 확대','반경 +10, 데미지 +7','회전체 +2','데미지 +15, 반경 +10','회전체 +2, 데미지 +10']},
 lightning:{name:'번개',desc:'HP 낮은 적 우선 타격',color:'#ff8',dmg:35,cooldown:1.5,level:0,maxLv:5,
-upgDesc:['동시 2회, 데미지 +10','쿨다운 -0.3s','동시 3회, 데미지 +10','쿨다운 -0.3s','동시 5회, 데미지 +15']}
+upgDesc:['동시 2회, 데미지 +10','쿨다운 -0.3s','동시 3회, 데미지 +10','쿨다운 -0.3s','동시 5회, 데미지 +15']},
+firewall:{name:'화염벽',desc:'이동 경로에 화염을 남김',color:'#f80',dmg:10,cooldown:0.3,level:0,maxLv:5,
+upgDesc:['데미지+4, 너비+4','데미지+4, 지속3s','데미지+6, 너비+6','데미지+8, 지속4s, 너비+6']},
+frost:{name:'빙결',desc:'주기적 냉기 폭발, 적 둔화',color:'#8ef',dmg:12,cooldown:2.5,level:0,maxLv:5,
+upgDesc:['데미지+6, 범위+10','데미지+4, 둔화40%','데미지+6, 범위+20','데미지+7, 범위+20, 빙결10%']},
+boomerang:{name:'부메랑',desc:'발사 후 돌아오며 관통',color:'#fa4',dmg:18,cooldown:1.8,level:0,maxLv:5,
+upgDesc:['데미지+6, 사거리+20','데미지+4, 2개 발사','데미지+6, 사거리+40','데미지+8, 3개 발사, 사거리+40']},
+landmine:{name:'지뢰',desc:'주기적으로 지뢰 설치, 적 접근 시 폭발',color:'#f44',dmg:40,cooldown:3,level:0,maxLv:5,
+upgDesc:['데미지+15, 최대+1','데미지+10, 폭발+10, 최대+1','데미지+15, 최대+1','데미지+20, 폭발+20, 최대+2']}
 };
 const PASSIVES={
 speed:{name:'이동 속도',desc:'이동 속도 +15%',level:0,maxLv:5},
@@ -405,6 +578,19 @@ maxHp:{name:'최대 체력',desc:'최대 HP +20',level:0,maxLv:5},
 atkSpeed:{name:'공격 속도',desc:'공격 속도 +12%',level:0,maxLv:5},
 damage:{name:'공격력',desc:'전체 데미지 +15%',level:0,maxLv:5},
 };
+
+const EVOLUTIONS={
+laserBeam:{name:'관통 레이저',desc:'무한 관통 직선 레이저',requires:{weapon:'projectile',passive:'damage'},color:'#f00'},
+lifeStorm:{name:'생명의 폭풍',desc:'오라 데미지의 10%를 HP로 회복',requires:{weapon:'aura',passive:'maxHp'},color:'#0f4'},
+voidOrbit:{name:'공허의 궤도',desc:'회전체가 적을 흡인',requires:{weapon:'orbit',passive:'atkSpeed'},color:'#a0f'},
+thunderGod:{name:'뇌신의 심판',desc:'번개가 체인으로 연쇄 타격',requires:{weapon:'lightning',passive:'speed'},color:'#ff0'},
+inferno:{name:'인페르노',desc:'화염벽이 폭발하며 확산',requires:{weapon:'firewall',passive:'damage'},color:'#f40'},
+absoluteZero:{name:'절대영도',desc:'빙결 확률 50%, 범위 2배',requires:{weapon:'frost',passive:'maxHp'},color:'#4ff'},
+glaive:{name:'회전 대검',desc:'부메랑이 플레이어 주변을 공전',requires:{weapon:'boomerang',passive:'atkSpeed'},color:'#ff8'},
+clusterBomb:{name:'확산 폭탄',desc:'지뢰 폭발 시 미니 지뢰 4개 생성',requires:{weapon:'landmine',passive:'speed'},color:'#f88'},
+};
+let playerEvolutions=[];
+let discoveredEvolutions=JSON.parse(localStorage.getItem('nightfallEvo')||'[]');
 
 const SUB_WEAPONS={
 shieldBash:{name:'방패 충격',desc:'주기적으로 근거리 적 넉백+데미지',color:'#fff',level:0,maxLv:5,cooldown:1.5,
@@ -440,6 +626,73 @@ desc:'넓은 범위의 견제와 수집에 특화된 캐릭터. 보석을 더 �
 stats:{hp:90,speed:200}},
 ];
 let selectedChar=null;
+let selectedStage=null;
+
+// Stage definitions
+const STAGES=[
+{id:'plains',name:'황혼의 들판',icon:'🌅',diff:1,diffStr:'★',
+desc:'기본 스테이지. 균형 잡힌 적 구성',
+unlockCondition:null,
+sky:{skyTop:[25,15,60],skyBot:[45,20,50],skyTopNight:[5,5,15],skyBotNight:[10,8,25],
+floorA:[18,16,30],floorB:[14,12,24],gridColor:'rgba(40,35,55,0.6)'},
+structureCount:null,bossHpMult:1,enemyHpMult:1,enemySpeedMult:1,playerSpeedMult:1,
+showStars:true,showMoon:true,overlay:null,hazard:null,
+extraEnemies:[]},
+{id:'forest',name:'저주받은 숲',icon:'🌲',diff:2,diffStr:'★★',
+desc:'구조물이 많은 어두운 숲. 독 적 등장',
+unlockCondition:{stage:'plains',time:300},
+sky:{skyTop:[8,25,10],skyBot:[5,15,8],skyTopNight:[3,10,5],skyBotNight:[2,8,4],
+floorA:[12,24,12],floorB:[8,18,8],gridColor:'rgba(20,40,20,0.6)'},
+structureCount:[40,50],bossHpMult:1.2,enemyHpMult:1,enemySpeedMult:1,playerSpeedMult:1,
+showStars:false,showMoon:false,overlay:'rgba(0,30,0,0.08)',hazard:null,
+extraEnemies:['poison']},
+{id:'castle',name:'불타는 성채',icon:'🏰',diff:3,diffStr:'★★★',
+desc:'용암 타일을 피하며 생존. 화염 적 등장',
+unlockCondition:{stage:'forest',time:300},
+sky:{skyTop:[50,10,5],skyBot:[30,8,5],skyTopNight:[25,5,3],skyBotNight:[15,4,3],
+floorA:[30,12,10],floorB:[22,8,6],gridColor:'rgba(60,20,15,0.6)'},
+structureCount:[10,15],bossHpMult:1.4,enemyHpMult:1,enemySpeedMult:1,playerSpeedMult:1,
+showStars:false,showMoon:false,overlay:null,hazard:'lava',
+extraEnemies:['fire']},
+{id:'graveyard',name:'얼어붙은 묘지',icon:'❄️',diff:4,diffStr:'★★★★',
+desc:'이동이 느려지는 얼어붙은 땅. 모든 적이 강화',
+unlockCondition:{stage:'castle',time:300},
+sky:{skyTop:[8,15,40],skyBot:[5,10,30],skyTopNight:[3,5,20],skyBotNight:[2,4,15],
+floorA:[15,20,30],floorB:[10,15,25],gridColor:'rgba(20,30,50,0.6)'},
+structureCount:[15,20],bossHpMult:1.6,enemyHpMult:1.3,enemySpeedMult:1.1,playerSpeedMult:0.8,
+showStars:true,showMoon:true,overlay:null,hazard:'snow',
+extraEnemies:[]},
+];
+
+
+let lavaPoolsArr=[];
+let stageParticles=[];
+let achievementTimer=0;
+let bossKillsThisRun=0;
+
+// Achievement definitions
+const ACHIEVEMENTS={
+first_step:{name:'첫 발걸음',desc:'1분 생존',diff:'★',category:'survival'},
+survivor:{name:'생존자',desc:'5분 생존',diff:'★★',category:'survival'},
+nightfall_veteran:{name:'밤의 수호자',desc:'10분 생존',diff:'★★★',category:'survival'},
+hundred_kills:{name:'백인참수',desc:'한 판에 100킬',diff:'★',category:'combat'},
+thousand_kills:{name:'천인참수',desc:'한 판에 1000킬',diff:'★★★',category:'combat'},
+boss_slayer:{name:'보스 슬레이어',desc:'보스 1마리 처치',diff:'★',category:'combat'},
+boss_hunter:{name:'보스 헌터',desc:'한 판에 보스 3마리 처치',diff:'★★',category:'combat'},
+full_arsenal:{name:'풀 무장',desc:'무기 슬롯 4개 보유',diff:'★',category:'build'},
+maxed_weapon:{name:'완전체',desc:'무기 1개 Lv5 달성',diff:'★★',category:'build'},
+synergy_master:{name:'시너지 마스터',desc:'시너지 보조무기 Lv5 달성',diff:'★★',category:'build'},
+first_evolution:{name:'진화의 시작',desc:'첫 무기 진화 달성',diff:'★★★',category:'build'},
+knight_clear:{name:'기사의 긍지',desc:'기사로 5분 생존',diff:'★',category:'character'},
+mage_clear:{name:'마법의 길',desc:'마법사로 5분 생존',diff:'★',category:'character'},
+monk_clear:{name:'수도승의 도',desc:'수도승으로 5분 생존',diff:'★',category:'character'},
+summoner_clear:{name:'소환의 대가',desc:'소환사로 5분 생존',diff:'★',category:'character'},
+};
+
+function loadAchievements(){try{return JSON.parse(localStorage.getItem('nightfall_achievements')||'{}');}catch(e){return {};}}
+function saveAchievements(a){try{localStorage.setItem('nightfall_achievements',JSON.stringify(a));}catch(e){}}
+function loadUnlocks(){try{return JSON.parse(localStorage.getItem('nightfall_unlocks')||'{}');}catch(e){return {};}}
+function saveUnlocks(u){try{localStorage.setItem('nightfall_unlocks',JSON.stringify(u));}catch(e){}}
 
 // Pixel art sprite data (16x20 high-detail) — {idle, walk} frames
 const SPRITES={
@@ -660,6 +913,66 @@ tank:[
 '.0tt0..0tt0.',
 '0tt0....0tt0',
 ],
+ranged:[
+'..0rr0..',
+'.0rrrr0.',
+'0rrEErr0',
+'0rrrrrr0',
+'0r0rr0r0',
+'.0rrrr0.',
+'..0rr0..',
+'.0r..r0.',
+'0r....r0',
+'0......0',
+],
+exploder:[
+'.0xx0.',
+'0xxxx0',
+'0xEEx0',
+'0xxxx0',
+'0x00x0',
+'.0xx0.',
+'..00..',
+'.0..0.',
+],
+healer:[
+'..0hh0..',
+'.0hhhh0.',
+'0hhEEhh0',
+'0hhhhhh0',
+'0h0hh0h0',
+'.0hhhh0.',
+'..0hh0..',
+'..0..0..',
+'..0..0..',
+'.00..00.',
+],
+splitter:[
+'..00oo00..',
+'.0oooooo0.',
+'0oooooooo0',
+'0oooEEooo0',
+'0oooooooo0',
+'0oo0oo0oo0',
+'.0oooooo0.',
+'..0oooo0..',
+'...0oo0...',
+'..00..00..',
+'..0....0..',
+'.00....00.',
+],
+shielded:[
+'..0ss0..',
+'.0ssss0.',
+'0ssEEss0',
+'0ssssss0',
+'0s0ss0s0',
+'.0ssss0.',
+'..0ss0..',
+'..0..0..',
+'.00..00.',
+'00....00',
+],
 };
 const ENEMY_SPRITE_COLORS={
 // basic (skull, red tones)
@@ -668,9 +981,44 @@ const ENEMY_SPRITE_COLORS={
 'f':'#e82','d':'#fa4',
 // tank (golem, purple tones)
 't':'#a4e',
+// ranged (cyan)
+'r':'#4cc',
+// exploder (red/yellow)
+'x':'#f42',
+// healer (green/white)
+'h':'#4e8',
+// splitter (orange/brown)
+'o':'#da6',
+// shielded (blue)
+'s':'#48f',
 // shared
 '0':'#111','E':'#fff','.':null,
+'p':'#8a4','i':'#f62',
 };
+ENEMY_SPRITES.poison=[
+'..0pp0..',
+'.0pppp0.',
+'0ppEEpp0',
+'0pppppp0',
+'0p0pp0p0',
+'.0pppp0.',
+'..0pp0..',
+'..0..0..',
+'.00..00.',
+'00....00',
+];
+ENEMY_SPRITES.fire=[
+'..0ii0..',
+'.0iiii0.',
+'0iiEEii0',
+'0iiiiii0',
+'0i0ii0i0',
+'.0iiii0.',
+'..0ii0..',
+'..0..0..',
+'.00..00.',
+'00....00',
+];
 const SPRITE_COLORS={
 '0':'#111','E':'#fff','F':'#dba','.':null,
 // knight
@@ -742,7 +1090,7 @@ el.classList.add('selected');
 selectedChar=c;
 const btn=document.getElementById('startBtn');
 btn.disabled=false;
-btn.textContent='▶ 게임 시작';
+btn.textContent='다음 ▶';
 };
 container.appendChild(el);
 
@@ -751,6 +1099,137 @@ setTimeout(()=>drawSprite(spriteCanvas,c.id,4),0);
 });
 animateSprites();
 })();
+
+// Stage select flow
+function goToStageSelect(){
+if(!selectedChar)return;
+domStart.style.display='none';
+document.getElementById('stageScreen').style.display='flex';
+buildStageSelect();
+}
+function backToCharSelect(){
+document.getElementById('stageScreen').style.display='none';
+selectedStage=null;
+domStart.style.display='flex';
+}
+function buildStageSelect(){
+const container=document.getElementById('stageSelect');
+container.innerHTML='';
+const unlocks=loadUnlocks();
+selectedStage=null;
+document.getElementById('stageBtn').disabled=true;
+document.getElementById('stageBtn').textContent='스테이지를 선택하세요';
+STAGES.forEach((s,i)=>{
+const isUnlocked=!s.unlockCondition||unlocks[s.id];
+const el=document.createElement('div');
+el.className='stage-card'+(isUnlocked?'':' locked');
+let lockHint='';
+if(!isUnlocked){
+const req=s.unlockCondition;
+const reqStage=STAGES.find(st=>st.id===req.stage);
+lockHint=`<div class="stage-lock-hint">${reqStage?reqStage.name:''} ${Math.floor(req.time/60)}분 생존 시 해금</div>`;
+}
+el.innerHTML=`<span class="stage-icon">${s.icon}</span>
+<div class="stage-name">${s.name}</div>
+<div class="stage-diff">${s.diffStr}</div>
+<div class="stage-desc">${s.desc}</div>${lockHint}`;
+if(isUnlocked){
+el.onclick=()=>{
+document.querySelectorAll('#stageSelect .stage-card').forEach(x=>x.classList.remove('selected'));
+el.classList.add('selected');
+selectedStage=s;
+const btn=document.getElementById('stageBtn');
+btn.disabled=false;btn.textContent='▶ 출발';
+};
+}
+container.appendChild(el);
+});
+}
+function launchGame(){
+if(!selectedChar||!selectedStage)return;
+document.getElementById('stageScreen').style.display='none';
+startGame();
+}
+
+// Achievement UI
+function showAchievements(){
+const screen=document.getElementById('achievementScreen');
+screen.style.display='flex';
+renderAchievements();
+}
+function hideAchievements(){
+document.getElementById('achievementScreen').style.display='none';
+}
+function renderAchievements(){
+const saved=loadAchievements();
+const grid=document.getElementById('achGrid');
+let html='';
+let total=0,unlocked=0;
+for(let id in ACHIEVEMENTS){
+total++;
+const a=ACHIEVEMENTS[id];
+const u=saved[id]&&saved[id].unlocked;
+if(u)unlocked++;
+html+=`<div class="ach-item${u?' unlocked':''}">
+<div class="ach-icon">${u?'🏆':'🔒'}</div>
+<div class="ach-info">
+<div class="ach-name">${u?a.name:'???'}</div>
+<div class="ach-desc">${a.desc}</div>
+<div class="ach-diff">${a.diff}</div>
+</div>
+<div class="ach-check">${u?'✔':''}</div>
+</div>`;
+}
+grid.innerHTML=html;
+document.getElementById('achCount').textContent=`${unlocked}/${total} 달성`;
+}
+function unlockAchievement(id){
+const saved=loadAchievements();
+if(saved[id]&&saved[id].unlocked)return;
+saved[id]={unlocked:true,date:new Date().toISOString()};
+saveAchievements(saved);
+// Toast
+const toast=document.getElementById('achievementToast');
+toast.textContent=`🏆 업적 달성! ${ACHIEVEMENTS[id].name}`;
+toast.classList.add('show');
+setTimeout(()=>toast.classList.remove('show'),3000);
+playSound(1200,0.2,0.12,'sine');
+playSound(900,0.15,0.1,'square');
+}
+function checkAchievements(){
+if(!player||state!=='playing')return;
+const t=gameTime;
+if(t>=60)unlockAchievement('first_step');
+if(t>=300){
+unlockAchievement('survivor');
+// Stage unlock
+if(selectedStage){
+const unlocks=loadUnlocks();
+const nextIdx=STAGES.indexOf(selectedStage)+1;
+if(nextIdx<STAGES.length&&!unlocks[STAGES[nextIdx].id]){
+unlocks[STAGES[nextIdx].id]=true;
+saveUnlocks(unlocks);
+}
+}
+// Character clears
+if(player.charId==='knight')unlockAchievement('knight_clear');
+if(player.charId==='mage')unlockAchievement('mage_clear');
+if(player.charId==='monk')unlockAchievement('monk_clear');
+if(player.charId==='summoner')unlockAchievement('summoner_clear');
+}
+if(t>=600)unlockAchievement('nightfall_veteran');
+if(kills>=100)unlockAchievement('hundred_kills');
+if(kills>=1000)unlockAchievement('thousand_kills');
+if(bossKillsThisRun>=1)unlockAchievement('boss_slayer');
+if(bossKillsThisRun>=3)unlockAchievement('boss_hunter');
+if(playerWeapons&&playerWeapons.length>=4)unlockAchievement('full_arsenal');
+for(let k in WEAPONS){if(WEAPONS[k].level>=5){unlockAchievement('maxed_weapon');break;}}
+if(selectedChar){
+const sk=selectedChar.subWeapon;
+if(SUB_WEAPONS[sk]&&SUB_WEAPONS[sk].level>=5)unlockAchievement('synergy_master');
+}
+if(playerEvolutions&&playerEvolutions.length>0)unlockAchievement('first_evolution');
+}
 
 let playerWeapons,playerPassives,playerSubWeapons,weaponTimers;
 
@@ -766,7 +1245,8 @@ const STRUCTURE_TYPES=[
 
 function generateStructures(){
 structures=[];
-const count=20+Math.floor(Math.random()*10);
+const sc=selectedStage&&selectedStage.structureCount;
+const count=sc?(sc[0]+Math.floor(Math.random()*(sc[1]-sc[0]))):(20+Math.floor(Math.random()*10));
 for(let i=0;i<count;i++){
 let x,y,tries=0;
 const st=STRUCTURE_TYPES[Math.floor(Math.random()*STRUCTURE_TYPES.length)];
@@ -786,9 +1266,11 @@ let charPassive={}; // active character passive bonuses
 
 function startGame(){
 if(!selectedChar)return;
+if(!selectedStage)selectedStage=STAGES[0];
 initAudio();
 state='playing';
 domStart.style.display='none';
+document.getElementById('stageScreen').style.display='none';
 domGameOver.style.display='none';
 domHud.style.display='block';
 domBossBar.style.display='none';
@@ -800,13 +1282,18 @@ const c=selectedChar;
 charPassive={};
 charPassive[c.passiveKey]=c.passiveVal;
 
-player={x:0,y:0,hp:c.stats.hp,maxHp:c.stats.hp,speed:c.stats.speed,
+const spMult=selectedStage.playerSpeedMult||1;
+player={x:0,y:0,hp:c.stats.hp,maxHp:c.stats.hp,speed:c.stats.speed*spMult,
 level:1,xp:0,xpNext:10,invTime:0,dmgMult:1,atkMult:1,
 color:c.color,charId:c.id,
 facing:1,walking:false,walkTimer:0};
 enemies=createPool();projectiles=createPool();gems=createPool();particles=createPool();floatingTexts=createPool();mapItems=createPool();magicCircles=createPool();
+fireTrail=createPool();boomerangs=createPool();mines=createPool();enemyProjectiles=createPool();
+eliteTimer=0;playerEvolutions=[];player._lastTrailX=0;player._lastTrailY=0;
 gameTime=0;kills=0;spawnTimer=0;difficulty=1;screenShake=0;itemSpawnTimer=15;
 keys={};activeBoss=null;bossesSpawned=[];orbitHitTimer=0;
+bossKillsThisRun=0;achievementTimer=0;
+lavaPoolsArr=[];stageParticles=[];
 
 for(let k in WEAPONS)WEAPONS[k].level=0;
 for(let k in PASSIVES)PASSIVES[k].level=0;
@@ -815,8 +1302,19 @@ playerWeapons=[c.weapon];
 WEAPONS[c.weapon].level=1;
 playerPassives=[];
 playerSubWeapons=[];
-weaponTimers={projectile:0,aura:0,orbit:0,lightning:0,shieldBash:0,magicCircle:0,flurry:0,familiar:0};
+weaponTimers={projectile:0,aura:0,orbit:0,lightning:0,shieldBash:0,magicCircle:0,flurry:0,familiar:0,firewall:0,frost:0,boomerang:0,landmine:0};
 generateStructures();
+// Lava pools for castle stage
+if(selectedStage.hazard==='lava'){
+lavaPoolsArr=[];
+const poolCount=10+Math.floor(Math.random()*6);
+for(let i=0;i<poolCount;i++){
+let lx,ly,tries=0;
+do{lx=-1000+Math.random()*2000;ly=-1000+Math.random()*2000;tries++;}
+while(tries<30&&Math.sqrt(lx*lx+ly*ly)<120);
+lavaPoolsArr.push({x:lx,y:ly,r:25+Math.random()*20});
+}
+}
 
 updateBuildPanel();
 lastTime=performance.now();
@@ -838,6 +1336,44 @@ requestAnimationFrame(loop);
 function update(dt){
 gameTime+=dt;
 difficulty=1+gameTime/30;
+
+// Achievement check (throttled 1s)
+achievementTimer-=dt;
+if(achievementTimer<=0){achievementTimer=1;checkAchievements();}
+
+// Lava hazard damage
+if(selectedStage&&selectedStage.hazard==='lava'){
+for(let li=0;li<lavaPoolsArr.length;li++){
+const lp=lavaPoolsArr[li];
+const ld=(player.x-lp.x)**2+(player.y-lp.y)**2;
+if(ld<lp.r*lp.r&&player.invTime<=0){
+let lavaDmg=Math.floor(5*dt*10)/10;// ~5 dmg/s
+if(charPassive.defense)lavaDmg=lavaDmg*(1-charPassive.defense);
+player.hp-=lavaDmg;
+if(Math.random()<0.3)spawnParticles(player.x,player.y,1,'#f40');
+if(player.hp<=0)gameOver();
+}
+}
+}
+
+// Stage particles (ember / snow)
+if(selectedStage&&(selectedStage.hazard==='lava'||selectedStage.hazard==='snow')){
+if(Math.random()<0.3){
+stageParticles.push({
+x:Math.random()*W,y:selectedStage.hazard==='snow'?-5:H+5,
+vx:(Math.random()-0.5)*20,
+vy:selectedStage.hazard==='snow'?(20+Math.random()*30):(-40-Math.random()*60),
+life:3+Math.random()*2,
+color:selectedStage.hazard==='snow'?'#ddf':'#f84',
+r:selectedStage.hazard==='snow'?2:1.5
+});
+}
+for(let si=stageParticles.length-1;si>=0;si--){
+const sp=stageParticles[si];
+sp.x+=sp.vx*dt;sp.y+=sp.vy*dt;sp.life-=dt;
+if(sp.life<=0)stageParticles.splice(si,1);
+}
+}
 
 // Player movement
 let dx=0,dy=0;
@@ -869,6 +1405,15 @@ player.walkTimer=0;
 }
 
 if(player.invTime>0)player.invTime-=dt;
+
+// Poison DoT
+if(player._poisonTimer&&player._poisonTimer>0){
+player._poisonTimer-=dt;
+player.hp-=player._poisonDmg*dt;
+if(Math.random()<0.15)spawnParticles(player.x,player.y,1,'#8a4');
+if(player._poisonTimer<=0){player._poisonTimer=0;player._poisonDmg=0;}
+if(player.hp<=0)gameOver();
+}
 
 camX=player.x;camY=player.y;
 
@@ -925,11 +1470,74 @@ if(p.pierce<=0)p.active=false;
 // Enemies move + contact damage
 enemies.forEach(e=>{
 if(e.isBoss&&e.patternState==='charging')return;
+// Slow effect
+if(e.slowTimer>0){e.slowTimer-=dt;if(e.slowTimer<=0)e.slowMult=1;}
+const spdMult=e.slowMult||1;
+// Exploder fuse
+if(e.type==='exploder'&&e.fuseTimer>0){
+e.fuseTimer-=dt;
+if(e.fuseTimer<=0){
+// Explode
+enemies.forEach(e2=>{if(e2===e)return;
+const d2=(e2.x-e.x)**2+(e2.y-e.y)**2;
+if(d2<3600)damageEnemy(e2,e.explodeDmg||20);
+});
+const pd=(player.x-e.x)**2+(player.y-e.y)**2;
+if(pd<3600&&player.invTime<=0){
+let dmg2=e.explodeDmg||20;
+if(charPassive.defense)dmg2=Math.floor(dmg2*(1-charPassive.defense));
+player.hp-=dmg2;player.invTime=0.5;screenShake=10;
+if(player.hp<=0)gameOver();
+}
+spawnParticles(e.x,e.y,15,'#f42');playSound(100,0.3,0.2,'sawtooth');
+e.active=false;kills++;
+const g=gems.get();Object.assign(g,{x:e.x,y:e.y,xp:e.xp,r:5,big:false,time:gameTime});
+return;
+}
+return;// don't move during fuse
+}
+// Healer heal tick
+if(e.type==='healer'){
+if(!e.healTimer)e.healTimer=0;
+e.healTimer-=dt;
+if(e.healTimer<=0){
+e.healTimer=2;
+enemies.forEach(e2=>{if(e2===e||!e2.active)return;
+const d2=(e2.x-e.x)**2+(e2.y-e.y)**2;
+if(d2<10000){e2.hp=Math.min(e2.maxHp,e2.hp+e2.maxHp*0.15);}
+});
+spawnParticles(e.x,e.y,3,'#4e8');
+}
+}
+// Ranged shoot
+if(e.type==='ranged'){
+if(!e.shootTimer)e.shootTimer=0;
+e.shootTimer-=dt;
+if(e.shootTimer<=0){
+e.shootTimer=2;
+const a=Math.atan2(player.y-e.y,player.x-e.x);
+const ep=enemyProjectiles.get();
+Object.assign(ep,{x:e.x,y:e.y,vx:Math.cos(a)*120,vy:Math.sin(a)*120,r:4,life:3,dmg:e.projDmg||10,color:'#4cc'});
+}
+}
+
 const ddx=player.x-e.x,ddy=player.y-e.y;
 const dist=Math.sqrt(ddx*ddx+ddy*ddy);
-if(dist>1){
-const enx=e.x+ddx/dist*e.speed*dt;
-const eny=e.y+ddy/dist*e.speed*dt;
+// Movement direction varies by type
+let mx=0,my=0;
+if(e.type==='ranged'&&dist>1){
+if(dist<150){mx=-ddx/dist;my=-ddy/dist;}
+else if(dist>250){mx=ddx/dist;my=ddy/dist;}
+}else if(e.type==='healer'&&dist>1){
+if(dist<120){mx=-ddx/dist;my=-ddy/dist;}
+else if(dist>200){mx=ddx/dist;my=ddy/dist;}
+}else if(dist>1){
+mx=ddx/dist;my=ddy/dist;
+}
+if(mx||my){
+const spd=e.speed*spdMult;
+const enx=e.x+mx*spd*dt;
+const eny=e.y+my*spd*dt;
 const er=e.r;
 let eBlocked=false;
 for(let si=0;si<structures.length;si++){
@@ -938,7 +1546,12 @@ if(rectCollide(enx-er,eny-er,er*2,er*2,s.x,s.y,s.w,s.h)){eBlocked=true;break}
 }
 if(!eBlocked){e.x=enx;e.y=eny}
 }
-if(dist<e.r+12&&player.invTime<=0){
+// Exploder proximity fuse
+if(e.type==='exploder'&&dist<40&&!e.fuseTimer){
+e.fuseTimer=0.8;
+}
+// Contact damage (not for ranged/healer)
+if(e.type!=='ranged'&&e.type!=='healer'&&dist<e.r+12&&player.invTime<=0){
 let dmgTaken=e.dmg;
 if(charPassive.defense)dmgTaken=Math.floor(dmgTaken*(1-charPassive.defense));
 player.hp-=dmgTaken;
@@ -946,9 +1559,55 @@ player.invTime=0.5;
 screenShake=8;
 playSound(150,0.2,0.2,'sawtooth');
 spawnParticles(player.x,player.y,3,'#f44');
+// Poison DoT
+if(e.type==='poison'&&!player._poisonTimer){
+player._poisonTimer=3;player._poisonDmg=3;
+}
+if(player.hp<=0)gameOver();
+}
+// Void orbit pull
+if(playerEvolutions.includes('voidOrbit')&&WEAPONS.orbit.level>0){
+const oLv=WEAPONS.orbit.level;
+const oRadius=[0,40,40,50,50,60][oLv];
+const oCount=[0,3,4,4,6,6][oLv];
+for(let oi=0;oi<oCount;oi++){
+const oa=gameTime*3.5+oi*(Math.PI*2/oCount);
+const ox=player.x+Math.cos(oa)*oRadius;
+const oy=player.y+Math.sin(oa)*oRadius;
+const od2=(e.x-ox)**2+(e.y-oy)**2;
+if(od2<6400){
+const od=Math.sqrt(od2)||1;
+e.x-=(e.x-ox)/od*60*dt;
+e.y-=(e.y-oy)/od*60*dt;
+}
+}
+}
+});
+
+// Enemy projectiles update
+enemyProjectiles.forEach(ep=>{
+ep.x+=ep.vx*dt;ep.y+=ep.vy*dt;ep.life-=dt;
+if(ep.life<=0){ep.active=false;return}
+const d2=(ep.x-player.x)**2+(ep.y-player.y)**2;
+if(d2<(ep.r+12)*(ep.r+12)&&player.invTime<=0){
+let dmg=ep.dmg;
+if(charPassive.defense)dmg=Math.floor(dmg*(1-charPassive.defense));
+player.hp-=dmg;player.invTime=0.5;screenShake=5;
+playSound(150,0.15,0.15,'sawtooth');
+spawnParticles(player.x,player.y,3,'#f44');
+ep.active=false;
 if(player.hp<=0)gameOver();
 }
 });
+
+// Elite spawn
+if(gameTime>300){
+eliteTimer-=dt;
+if(eliteTimer<=0){
+eliteTimer=45+Math.random()*15;
+spawnElite();
+}
+}
 
 // Gems pickup
 gems.forEach(g=>{
@@ -1070,7 +1729,7 @@ const e=enemies.get();
 Object.assign(e,{
 x:player.x+Math.cos(angle)*dist,
 y:player.y+Math.sin(angle)*dist,
-r:bs.r,speed:bs.speed,hp:bs.hp,maxHp:bs.hp,
+r:bs.r,speed:bs.speed,hp:Math.floor(bs.hp*(selectedStage?selectedStage.bossHpMult:1)),maxHp:Math.floor(bs.hp*(selectedStage?selectedStage.bossHpMult:1)),
 dmg:bs.dmg,color:bs.color,xp:bs.xpReward,
 type:'boss',isBoss:true,
 bossName:bs.name,pattern:bs.pattern,
@@ -1151,17 +1810,74 @@ const x=player.x+Math.cos(angle)*dist;
 const y=player.y+Math.sin(angle)*dist;
 const roll=Math.random();
 const e=enemies.get();
-if(roll<0.6){
-Object.assign(e,{x,y,r:12,speed:60+difficulty*5,hp:30+difficulty*8,maxHp:30+difficulty*8,dmg:8+Math.floor(difficulty),color:'#e55',xp:3,type:'basic',isBoss:false});
-}else if(roll<0.85){
-Object.assign(e,{x,y,r:8,speed:120+difficulty*8,hp:15+difficulty*4,maxHp:15+difficulty*4,dmg:5+Math.floor(difficulty*0.5),color:'#e82',xp:2,type:'fast',isBoss:false});
+const t=gameTime;
+let type;
+if(t<60){
+type=roll<0.7?'basic':'fast';
+}else if(t<120){
+type=roll<0.5?'basic':roll<0.75?'fast':'exploder';
+}else if(t<180){
+type=roll<0.4?'basic':roll<0.6?'fast':roll<0.75?'exploder':'ranged';
+}else if(t<240){
+type=roll<0.3?'basic':roll<0.45?'fast':roll<0.55?'exploder':roll<0.75?'ranged':roll<0.85?'healer':'shielded';
 }else{
-Object.assign(e,{x,y,r:20,speed:35+difficulty*3,hp:80+difficulty*20,maxHp:80+difficulty*20,dmg:15+Math.floor(difficulty*2),color:'#a4e',xp:8,type:'tank',isBoss:false});
+type=roll<0.25?'basic':roll<0.4?'fast':roll<0.5?'exploder':roll<0.65?'ranged':roll<0.75?'healer':roll<0.85?'shielded':'splitter';
 }
+// Stage-specific enemy substitution
+if(selectedStage&&selectedStage.extraEnemies.length>0&&Math.random()<0.2){
+type=selectedStage.extraEnemies[Math.floor(Math.random()*selectedStage.extraEnemies.length)];
+}
+const diff=difficulty;
+if(type==='basic'){
+Object.assign(e,{x,y,r:12,speed:60+diff*5,hp:30+diff*8,maxHp:30+diff*8,dmg:8+Math.floor(diff),color:'#e55',xp:3,type:'basic',isBoss:false});
+}else if(type==='fast'){
+Object.assign(e,{x,y,r:8,speed:120+diff*8,hp:15+diff*4,maxHp:15+diff*4,dmg:5+Math.floor(diff*0.5),color:'#e82',xp:2,type:'fast',isBoss:false});
+}else if(type==='tank'){
+Object.assign(e,{x,y,r:20,speed:35+diff*3,hp:80+diff*20,maxHp:80+diff*20,dmg:15+Math.floor(diff*2),color:'#a4e',xp:8,type:'tank',isBoss:false});
+}else if(type==='ranged'){
+Object.assign(e,{x,y,r:10,speed:50,hp:20+diff*5,maxHp:20+diff*5,dmg:5,projDmg:10,color:'#4cc',xp:4,type:'ranged',isBoss:false,shootTimer:2});
+}else if(type==='exploder'){
+Object.assign(e,{x,y,r:8,speed:150,hp:10+diff*3,maxHp:10+diff*3,dmg:5,explodeDmg:20,color:'#f42',xp:3,type:'exploder',isBoss:false,fuseTimer:0});
+}else if(type==='healer'){
+Object.assign(e,{x,y,r:10,speed:45,hp:25+diff*5,maxHp:25+diff*5,dmg:5,color:'#4e8',xp:6,type:'healer',isBoss:false,healTimer:2});
+}else if(type==='splitter'){
+Object.assign(e,{x,y,r:12,speed:55,hp:50+diff*10,maxHp:50+diff*10,dmg:8,color:'#da6',xp:5,type:'splitter',isBoss:false,canSplit:true});
+}else if(type==='shielded'){
+Object.assign(e,{x,y,r:10,speed:65,hp:35+diff*8,maxHp:35+diff*8,dmg:10,color:'#48f',xp:5,type:'shielded',isBoss:false,shieldUp:true});
+}else if(type==='poison'){
+Object.assign(e,{x,y,r:10,speed:70+diff*5,hp:25+diff*6,maxHp:25+diff*6,dmg:6,color:'#8a4',xp:4,type:'poison',isBoss:false});
+}else if(type==='fire'){
+Object.assign(e,{x,y,r:10,speed:60+diff*5,hp:20+diff*5,maxHp:20+diff*5,dmg:8,color:'#f62',xp:5,type:'fire',isBoss:false});
+}
+// Apply stage multipliers
+if(selectedStage){
+if(selectedStage.enemyHpMult!==1){e.hp=Math.floor(e.hp*selectedStage.enemyHpMult);e.maxHp=e.hp;}
+if(selectedStage.enemySpeedMult!==1){e.speed*=selectedStage.enemySpeedMult;}
+}
+}
+
+function spawnElite(){
+const angle=Math.random()*Math.PI*2;
+const dist=Math.max(W,H)*0.55+100;
+const x=player.x+Math.cos(angle)*dist;
+const y=player.y+Math.sin(angle)*dist;
+const e=enemies.get();
+const types=['basic','fast','ranged','exploder','shielded'];
+const type=types[Math.floor(Math.random()*types.length)];
+spawnEnemy.call(null);// reuse to set base stats, but we override
+// Actually, just set directly:
+const diff=difficulty;
+const hp=(30+diff*8)*3;
+Object.assign(e,{x,y,r:16,speed:60+diff*5,hp,maxHp:hp,dmg:12,color:'#ff0',xp:10,type:type,isBoss:false,isElite:true});
+e.r=e.r||16;
+const ft=floatingTexts.get();
+Object.assign(ft,{x,y:y-30,text:'⚠ 엘리트!',life:1.5,color:'#ff0',big:false});
 }
 
 function damageEnemy(e,dmg){
 dmg*=player.dmgMult;
+// Shielded: first hit absorbed
+if(e.shieldUp){e.shieldUp=false;spawnParticles(e.x,e.y,5,'#8cf');playSound(600,0.1,0.1);return}
 e.hp-=dmg;
 const ft=floatingTexts.get();
 const col=e.isBoss?'#f84':'#ff0';
@@ -1172,6 +1888,7 @@ e.active=false;kills++;
 
 if(e.isBoss){
 // Boss death: big reward
+bossKillsThisRun++;
 activeBoss=null;
 screenShake=20;
 playSound(60,0.6,0.25,'sawtooth');
@@ -1196,6 +1913,34 @@ Object.assign(g,{x:e.x,y:e.y,xp:e.xp,r:5,big:false,time:gameTime});
 spawnParticles(e.x,e.y,5,e.color);
 playSound(300,0.08,0.08);
 if(e.type==='tank'){screenShake=8;playSound(100,0.2,0.1,'sawtooth')}
+// Fire enemy explosion on death
+if(e.type==='fire'){
+screenShake=5;spawnParticles(e.x,e.y,10,'#f62');
+const pd2=(player.x-e.x)**2+(player.y-e.y)**2;
+if(pd2<80*80&&player.invTime<=0){
+let fireDmg=15;if(charPassive.defense)fireDmg=Math.floor(fireDmg*(1-charPassive.defense));
+player.hp-=fireDmg;player.invTime=0.3;if(player.hp<=0)gameOver();
+}
+enemies.forEach(e2=>{if(e2===e||!e2.active)return;
+const fd2=(e2.x-e.x)**2+(e2.y-e.y)**2;
+if(fd2<80*80)damageEnemy(e2,15);});
+}
+// Splitter: spawn 2 smaller copies
+if(e.type==='splitter'&&e.canSplit){
+for(let si=0;si<2;si++){
+const se=enemies.get();
+const sa=Math.random()*Math.PI*2;
+Object.assign(se,{x:e.x+Math.cos(sa)*15,y:e.y+Math.sin(sa)*15,
+r:8,speed:e.speed,hp:Math.floor(e.maxHp/2),maxHp:Math.floor(e.maxHp/2),
+dmg:e.dmg,color:'#da6',xp:2,type:'splitter',isBoss:false,canSplit:false});
+}
+}
+// Elite drop
+if(e.isElite){
+const mi=mapItems.get();
+const etype=Math.random()<0.5?'magnet':'smite';
+Object.assign(mi,{x:e.x,y:e.y,type:etype,life:30,r:14});
+}
 }
 }
 }
@@ -1237,7 +1982,8 @@ for(let i=0;i<count;i++){
 const spread=(i-((count-1)/2))*0.15;
 const a=Math.atan2(ddy,ddx)+spread;
 const p=projectiles.get();
-Object.assign(p,{x:player.x,y:player.y,vx:Math.cos(a)*350,vy:Math.sin(a)*350,r:5,life:1.5,dmg:baseDmg,pierce:1+pierce,color:'#ff0'});
+const isLaser=playerEvolutions.includes('laserBeam');
+Object.assign(p,{x:player.x,y:player.y,vx:Math.cos(a)*(isLaser?700:350),vy:Math.sin(a)*(isLaser?700:350),r:isLaser?3:5,life:isLaser?2:1.5,dmg:isLaser?baseDmg*1.5:baseDmg,pierce:isLaser?99:1+pierce,color:isLaser?'#f00':'#ff0'});
 }
 playSound(500,0.05,0.06);
 }
@@ -1260,8 +2006,12 @@ const ddx=e.x-player.x,ddy=e.y-player.y;
 if(ddx*ddx+ddy*ddy<r2){damageEnemy(e,dmg);hitCount++}
 });
 if(hitCount>0){
-auraPulse=1; // trigger visual pulse
+auraPulse=1;
 playSound(250,0.08,0.06,'square');
+if(playerEvolutions.includes('lifeStorm')){
+const heal=dmg*hitCount*0.1;
+player.hp=Math.min(player.maxHp,player.hp+heal);
+}
 }
 }
 }
@@ -1315,8 +2065,177 @@ const lR=2+Math.random()*2+(w.level>=4?1:0);
 Object.assign(p,{x:lx,y:ly,vx:(Math.random()-0.5)*40,vy:-30,life:0.35,color:lColors[w.level]||'#ff8',r:lR});
 }
 playSound(900,0.12,0.08,'sawtooth');
+// ThunderGod chain
+if(playerEvolutions.includes('thunderGod')){
+let chainTargets=[];
+enemies.forEach(ce=>{if(ce===e||!ce.active)return;
+const cd2=(ce.x-e.x)**2+(ce.y-e.y)**2;
+if(cd2<40000)chainTargets.push(ce);
+});
+chainTargets.sort((a,b)=>((a.x-e.x)**2+(a.y-e.y)**2)-((b.x-e.x)**2+(b.y-e.y)**2));
+for(let ci=0;ci<Math.min(2,chainTargets.length);ci++){
+damageEnemy(chainTargets[ci],dmg*0.5);
+spawnParticles(chainTargets[ci].x,chainTargets[ci].y,3,'#ff0');
 }
 }
+}
+}
+}
+
+// Firewall
+if(WEAPONS.firewall.level>0){
+const lv=WEAPONS.firewall.level;
+const dmg=[0,10,14,18,24,32][lv];
+const width=[0,20,24,24,30,36][lv];
+const dur=[0,2,2,3,3,4][lv];
+const isEvolved=playerEvolutions.includes('inferno');
+const tdx=player.x-player._lastTrailX,tdy=player.y-player._lastTrailY;
+if(tdx*tdx+tdy*tdy>900){
+const seg=fireTrail.get();
+Object.assign(seg,{x:player.x,y:player.y,life:dur,width:width,dmg:dmg*(isEvolved?2:1),tickTimer:0});
+player._lastTrailX=player.x;player._lastTrailY=player.y;
+}
+fireTrail.forEach(seg=>{
+seg.life-=dt;seg.tickTimer-=dt;
+if(seg.life<=0){seg.active=false;return}
+if(seg.tickTimer<=0){
+seg.tickTimer=0.3;
+enemies.forEach(e=>{
+const d=Math.sqrt((e.x-seg.x)**2+(e.y-seg.y)**2);
+if(d<seg.width+e.r){damageEnemy(e,seg.dmg*player.dmgMult);
+if(isEvolved&&Math.random()<0.2)spawnParticles(e.x,e.y,3,'#f40');}
+});
+}
+});
+}
+
+// Frost
+if(WEAPONS.frost.level>0){
+weaponTimers.frost-=dt*atkMult;
+if(weaponTimers.frost<=0){
+const lv=WEAPONS.frost.level;
+weaponTimers.frost=2.5;
+const dmg=[0,12,18,22,28,35][lv];
+const radius=[0,90,100,100,120,140][lv];
+const slowPct=[0,0.3,0.3,0.4,0.4,0.4][lv];
+const isEvolved=playerEvolutions.includes('absoluteZero');
+const effRadius=isEvolved?radius*2:radius;
+const effFreeze=isEvolved?0.5:(lv>=5?0.1:0);
+const r2=effRadius*effRadius;
+let hit=false;
+enemies.forEach(e=>{
+const d2=(e.x-player.x)**2+(e.y-player.y)**2;
+if(d2<r2){
+damageEnemy(e,dmg);
+e.slowTimer=2;e.slowMult=1-slowPct;
+if(effFreeze>0&&Math.random()<effFreeze){e.slowTimer=1;e.slowMult=0;}
+hit=true;
+}
+});
+if(hit){playSound(350,0.15,0.08,'sine');spawnParticles(player.x,player.y,8,'#8ef');}
+}
+}
+
+// Boomerang
+if(WEAPONS.boomerang.level>0){
+weaponTimers.boomerang-=dt*atkMult;
+if(weaponTimers.boomerang<=0){
+const lv=WEAPONS.boomerang.level;
+weaponTimers.boomerang=1.8;
+const dmg=[0,18,24,28,34,42][lv];
+const range=[0,200,220,220,260,300][lv];
+const count=[0,1,1,2,2,3][lv];
+const isEvolved=playerEvolutions.includes('glaive');
+const target=findNearest();
+if(target||isEvolved){
+for(let i=0;i<count;i++){
+const b=boomerangs.get();
+let angle;
+if(isEvolved){
+angle=gameTime*2+i*(Math.PI*2/count);
+Object.assign(b,{x:player.x,y:player.y,angle,dist:0,maxDist:range,returning:false,
+dmg,speed:300,hitIds:[],orbiting:true});
+}else{
+angle=target?Math.atan2(target.y-player.y,target.x-player.x):i*Math.PI*2/count;
+angle+=((i-(count-1)/2)*0.3);
+Object.assign(b,{x:player.x,y:player.y,angle,dist:0,maxDist:range,returning:false,
+dmg,speed:300,hitIds:[],orbiting:false});
+}
+}
+playSound(400,0.08,0.06);
+}
+}
+boomerangs.forEach(b=>{
+if(b.orbiting){
+b.angle+=dt*3;
+b.x=player.x+Math.cos(b.angle)*80;
+b.y=player.y+Math.sin(b.angle)*80;
+b.dist+=dt*300;
+if(b.dist>b.maxDist*3){b.active=false;return}
+}else{
+if(!b.returning){
+b.dist+=b.speed*dt;
+b.x=player.x+Math.cos(b.angle)*b.dist;
+b.y=player.y+Math.sin(b.angle)*b.dist;
+if(b.dist>=b.maxDist){b.returning=true;b.hitIds=[];}
+}else{
+b.dist-=b.speed*dt;
+b.x=player.x+Math.cos(b.angle)*b.dist;
+b.y=player.y+Math.sin(b.angle)*b.dist;
+if(b.dist<=0){b.active=false;return}
+}
+}
+enemies.forEach(e=>{
+if(b.hitIds.includes(e._uid))return;
+const d2=(e.x-b.x)**2+(e.y-b.y)**2;
+if(d2<(e.r+10)*(e.r+10)){
+damageEnemy(e,b.dmg);
+if(!e._uid)e._uid=Math.random();
+b.hitIds.push(e._uid);
+}
+});
+});
+}
+
+// Landmine
+if(WEAPONS.landmine.level>0){
+weaponTimers.landmine-=dt*atkMult;
+if(weaponTimers.landmine<=0){
+const lv=WEAPONS.landmine.level;
+weaponTimers.landmine=3;
+const maxMines=[0,3,4,5,6,8][lv];
+if(mines.count()<maxMines){
+const m=mines.get();
+Object.assign(m,{x:player.x,y:player.y,armed:false,armTimer:0.5,
+dmg:[0,40,55,65,80,100][lv],blast:[0,50,50,60,60,80][lv]});
+}
+}
+mines.forEach(m=>{
+if(!m.armed){m.armTimer-=dt;if(m.armTimer<=0)m.armed=true;return}
+let exploded=false;
+enemies.forEach(e=>{
+if(exploded)return;
+const d2=(e.x-m.x)**2+(e.y-m.y)**2;
+if(d2<(10+e.r)*(10+e.r)){
+enemies.forEach(e2=>{
+const d3=(e2.x-m.x)**2+(e2.y-m.y)**2;
+if(d3<m.blast*m.blast)damageEnemy(e2,m.dmg);
+});
+spawnParticles(m.x,m.y,12,'#f44');
+playSound(150,0.2,0.15,'sawtooth');
+screenShake=6;
+if(playerEvolutions.includes('clusterBomb')){
+for(let ci=0;ci<4;ci++){
+const ca=Math.PI*2*ci/4;
+const cm=mines.get();
+Object.assign(cm,{x:m.x+Math.cos(ca)*30,y:m.y+Math.sin(ca)*30,armed:false,armTimer:0.3,
+dmg:Math.floor(m.dmg*0.5),blast:Math.floor(m.blast*0.6)});
+}
+}
+m.active=false;exploded=true;
+}
+});
+});
 }
 
 // Sub-weapons
@@ -1494,6 +2413,22 @@ if(key==='familiar'){
 const dmg=[0,10,14,16,20,25],count=[0,1,1,2,2,3],rate=[0,1.2,1.2,1.2,1.5,1.8];
 return{dmg:dmg[lv],count:count[lv],rate:rate[lv]};
 }
+if(key==='firewall'){
+const dmg=[0,10,14,18,24,32],width=[0,20,24,24,30,36],dur=[0,2,2,3,3,4];
+return{dmg:dmg[lv],width:width[lv],dur:dur[lv]};
+}
+if(key==='frost'){
+const dmg=[0,12,18,22,28,35],radius=[0,90,100,100,120,140],slow=[0,30,30,40,40,40];
+return{dmg:dmg[lv],radius:radius[lv],slow:slow[lv]};
+}
+if(key==='boomerang'){
+const dmg=[0,18,24,28,34,42],range=[0,200,220,220,260,300],count=[0,1,1,2,2,3];
+return{dmg:dmg[lv],range:range[lv],count:count[lv]};
+}
+if(key==='landmine'){
+const dmg=[0,40,55,65,80,100],blast=[0,50,50,60,60,80],max=[0,3,4,5,6,8];
+return{dmg:dmg[lv],blast:blast[lv],max:max[lv]};
+}
 return{};
 }
 
@@ -1506,6 +2441,10 @@ if(key==='shieldBash')return `데미지 ${s.dmg} | 범위 ${s.range} | 넉백 ${
 if(key==='magicCircle')return `데미지 ${s.dmg}/틱 | 반경 ${s.radius} | 최대 ${s.max}개`;
 if(key==='flurry')return `데미지 ${s.dmg} | 연타 ${s.rate}/s | 범위 ${s.range}`;
 if(key==='familiar')return `데미지 ${s.dmg} | 소환수 ${s.count} | 공격 ${s.rate}/s`;
+if(key==='firewall')return `데미지 ${s.dmg}/틱 | 너비 ${s.width} | 지속 ${s.dur}s`;
+if(key==='frost')return `데미지 ${s.dmg} | 범위 ${s.radius} | 둔화 ${s.slow}%`;
+if(key==='boomerang')return `데미지 ${s.dmg} | 사거리 ${s.range} | ${s.count}개`;
+if(key==='landmine')return `데미지 ${s.dmg} | 폭발 ${s.blast} | 최대 ${s.max}개`;
 return '';
 }
 
@@ -1629,6 +2568,47 @@ c.globalAlpha=1;
 }
 // Target
 c.fillStyle='#e55';c.fillRect(w/2-4,h-10,8,6);
+}else if(key==='firewall'){
+for(let i=0;i<5;i++){
+const fx=10+i*16;
+const flicker=0.5+Math.sin(t*8+i*2)*0.3;
+c.globalAlpha=flicker;
+c.fillStyle='#f80';c.fillRect(fx,cy-4,12,8);
+c.fillStyle='#f40';c.fillRect(fx+2,cy-2,8,4);
+}
+c.globalAlpha=1;c.fillStyle='#4af';c.fillRect(w-14,cy-2,4,4);
+}else if(key==='frost'){
+const r2=12+Math.sin(t*3)*4;
+c.strokeStyle='#8ef';c.lineWidth=2;c.globalAlpha=0.6;
+c.beginPath();c.arc(cx,cy,r2,0,Math.PI*2);c.stroke();
+c.globalAlpha=0.2;c.fillStyle='#8ef';
+c.beginPath();c.arc(cx,cy,r2,0,Math.PI*2);c.fill();
+c.globalAlpha=1;c.fillStyle='#4af';c.fillRect(cx-2,cy-2,4,4);
+for(let i=0;i<3;i++){
+const sa=t*2+i*Math.PI*2/3;
+c.fillStyle='#fff';c.fillRect(cx+Math.cos(sa)*r2-1,cy+Math.sin(sa)*r2-1,2,2);
+}
+}else if(key==='boomerang'){
+const bd=15*Math.abs(Math.sin(t*2));
+const ba=t*4;
+const bx2=cx+Math.cos(ba)*bd;
+const by2=cy+Math.sin(ba)*bd;
+c.fillStyle='#fa4';
+c.save();c.translate(bx2,by2);c.rotate(t*6);
+c.fillRect(-6,-2,12,4);c.fillRect(-2,-6,4,12);
+c.restore();
+c.fillStyle='#4af';c.fillRect(cx-2,cy-2,4,4);
+}else if(key==='landmine'){
+const exploding=Math.sin(t*2)>0.5;
+if(!exploding){
+c.fillStyle='#f44';c.fillRect(cx-4,cy-4,8,8);
+c.fillStyle='#a22';c.fillRect(cx-2,cy-2,4,4);
+}else{
+c.strokeStyle='rgba(255,68,68,0.4)';c.lineWidth=2;
+const er2=8+Math.sin(t*8)*10;
+c.beginPath();c.arc(cx,cy,er2,0,Math.PI*2);c.stroke();
+c.fillStyle='#f84';c.fillRect(cx-2,cy-2,4,4);
+}
 }
 }else if(type==='passive'){
 if(key==='speed'){
@@ -1750,6 +2730,15 @@ for(let k in PASSIVES){
 if(PASSIVES[k].level<PASSIVES[k].maxLv)
 options.push({type:'passive',key:k});
 }
+// Check evolutions
+for(let ek in EVOLUTIONS){
+if(playerEvolutions.includes(ek))continue;
+const ev=EVOLUTIONS[ek];
+if(WEAPONS[ev.requires.weapon]&&WEAPONS[ev.requires.weapon].level>=5
+&&PASSIVES[ev.requires.passive]&&PASSIVES[ev.requires.passive].level>=5){
+options.push({type:'evolution',key:ek});
+}
+}
 options.sort(()=>Math.random()-0.5);
 options=options.slice(0,3);
 if(options.length===0){state='playing';domLevelUp.style.display='none';return}
@@ -1760,7 +2749,8 @@ const isMaxUpgrade=(opt.type==='weaponUp'&&WEAPONS[opt.key].level+1>=WEAPONS[opt
 ||(opt.type==='passive'&&PASSIVES[opt.key].level+1>=PASSIVES[opt.key].maxLv)
 ||(opt.type==='subWeaponUp'&&SUB_WEAPONS[opt.key].level+1>=SUB_WEAPONS[opt.key].maxLv);
 const isSynergy=(opt.type==='subWeapon'||opt.type==='subWeaponUp')&&selectedChar&&selectedChar.subWeapon===opt.key;
-el.className='choice'+(isMaxUpgrade?' max-lv':'')+(isSynergy?' synergy':'');
+const isEvo=opt.type==='evolution';
+el.className='choice'+(isMaxUpgrade?' max-lv':'')+(isSynergy?' synergy':'')+(isEvo?' evolved':'');
 
 // Preview canvas
 const pvCanvas=document.createElement('canvas');
@@ -1822,6 +2812,11 @@ html+=`<div class="arrow">▼</div>`;
 }
 html+=`<div class="next">적용 후: ${getPassiveStats(opt.key,nextLv)}</div>`;
 html+=`<div class="desc">${p.desc}</div>`;
+}else if(opt.type==='evolution'){
+const ev=EVOLUTIONS[opt.key];
+html+=`<h3>★ ${ev.name}</h3>`;
+html+=`<div class="desc">${ev.desc}</div>`;
+html+=`<div class="next" style="color:#ff0;margin-top:6px">${WEAPONS[ev.requires.weapon].name} + ${PASSIVES[ev.requires.passive].name} → 진화!</div>`;
 }
 const infoDiv=document.createElement('div');
 infoDiv.innerHTML=html;
@@ -1848,6 +2843,15 @@ SUB_WEAPONS[opt.key].level++;
 PASSIVES[opt.key].level++;
 if(opt.key==='maxHp'){player.maxHp+=20;player.hp=Math.min(player.hp+20,player.maxHp)}
 if(!playerPassives.includes(opt.key))playerPassives.push(opt.key);
+}else if(opt.type==='evolution'){
+playerEvolutions.push(opt.key);
+if(!discoveredEvolutions.includes(opt.key)){
+discoveredEvolutions.push(opt.key);
+localStorage.setItem('nightfallEvo',JSON.stringify(discoveredEvolutions));
+}
+playSound(1200,0.3,0.15,'sine');
+screenShake=10;
+spawnParticles(player.x,player.y,20,'#ff0');
 }
 domLevelUp.style.display='none';
 state='playing';
@@ -1865,7 +2869,7 @@ return dots;
 }
 
 function updateBuildPanel(){
-const weaponIcons={projectile:'⚔',aura:'◎',orbit:'◈',lightning:'⚡'};
+const weaponIcons={projectile:'⚔',aura:'◎',orbit:'◈',lightning:'⚡',firewall:'🔥',frost:'❄',boomerang:'🪃',landmine:'💣'};
 const passiveIcons={speed:'»',maxHp:'♥',atkSpeed:'↑',damage:'✦'};
 const subIcons={shieldBash:'🛡',magicCircle:'🔮',flurry:'👊',familiar:'🌀'};
 let whtml='<div class="build-label">무기</div>';
@@ -1928,6 +2932,7 @@ domHud.style.display='none';
 domBossBar.style.display='none';
 domBuildPanel.style.display='none';
 hideMobilePause();
+selectedStage=null;
 domStart.style.display='flex';
 requestAnimationFrame(menuRender);
 }
@@ -1943,12 +2948,19 @@ const m=Math.floor(gameTime/60),s=Math.floor(gameTime%60);
 document.getElementById('goTime').textContent=`${m}분 ${s}초`;
 document.getElementById('goKills').textContent=kills;
 document.getElementById('goLevel').textContent=player.level;
+// Show stage name in game over
+const stName=selectedStage?selectedStage.name:'';
+if(stName){
+const existing=document.getElementById('goStage');
+if(existing)existing.textContent=`스테이지: ${stName}`;
+}
 playSound(80,0.5,0.2,'sawtooth');
 }
 
 function backToSelect(){
 state='menu';
 domGameOver.style.display='none';
+selectedStage=null;
 domStart.style.display='flex';
 requestAnimationFrame(menuRender);
 }
@@ -1975,9 +2987,10 @@ c:colors[Math.floor(Math.random()*colors.length)]
 
 function render(){
 // Sky gradient (darkens over time)
-const nightProgress=Math.min(1,gameTime/600); // 10분에 걸쳐 완전한 밤
-const skyTop=lerpColor([25,15,60],[5,5,15],nightProgress);
-const skyBot=lerpColor([45,20,50],[10,8,25],nightProgress);
+const nightProgress=Math.min(1,gameTime/600);
+const stSky=selectedStage?selectedStage.sky:STAGES[0].sky;
+const skyTop=lerpColor(stSky.skyTop,stSky.skyTopNight||stSky.skyTop,nightProgress);
+const skyBot=lerpColor(stSky.skyBot,stSky.skyBotNight||stSky.skyBot,nightProgress);
 const grad=ctx.createLinearGradient(0,0,0,H);
 grad.addColorStop(0,`rgb(${skyTop[0]},${skyTop[1]},${skyTop[2]})`);
 grad.addColorStop(1,`rgb(${skyBot[0]},${skyBot[1]},${skyBot[2]})`);
@@ -1985,6 +2998,8 @@ ctx.fillStyle=grad;
 ctx.fillRect(0,0,W,H);
 
 // Stars (fixed in screen space, parallax)
+const showStars=!selectedStage||selectedStage.showStars;
+if(!showStars){/* skip stars */}else{
 const starBright=0.3+nightProgress*0.5;
 for(let i=0;i<_stars.length;i++){
 const s=_stars[i];
@@ -1996,8 +3011,11 @@ ctx.fillStyle=s.c;
 ctx.fillRect(sx,sy,s.sz,s.sz);
 }
 ctx.globalAlpha=1;
+}// end stars
 
 // Moon (screen space, slow parallax)
+const showMoon=!selectedStage||selectedStage.showMoon;
+if(showMoon){
 const moonX=((W*0.8-camX*0.02)%W+W)%W;
 const moonY=60+Math.sin(gameTime*0.03)*10;
 const moonAlpha=0.15+nightProgress*0.2;
@@ -2007,6 +3025,7 @@ ctx.beginPath();ctx.arc(moonX,moonY,25,0,Math.PI*2);ctx.fill();
 ctx.fillStyle='#0a0a1a';
 ctx.beginPath();ctx.arc(moonX+8,moonY-4,20,0,Math.PI*2);ctx.fill(); // crescent
 ctx.globalAlpha=1;
+}// end moon
 
 ctx.save();
 const ox=W/2-camX+screenShakeX;
@@ -2022,7 +3041,7 @@ const endY=camY+H/2+gridSize;
 for(let x=startX;x<endX;x+=gridSize){
 for(let y=startY;y<endY;y+=gridSize){
 const checker=((Math.floor(x/gridSize)+Math.floor(y/gridSize))%2===0);
-const base=checker?[18,16,30]:[14,12,24];
+const base=checker?(stSky.floorA||[18,16,30]):(stSky.floorB||[14,12,24]);
 // Slight variation using position hash
 const hash=((x*73+y*137)&0xFF)/255;
 const r=base[0]+Math.floor(hash*6);
@@ -2033,7 +3052,7 @@ ctx.fillRect(x,y,gridSize,gridSize);
 }
 }
 // Grid lines (subtle cracks)
-ctx.strokeStyle='rgba(40,35,55,0.6)';ctx.lineWidth=1;
+ctx.strokeStyle=stSky.gridColor||'rgba(40,35,55,0.6)';ctx.lineWidth=1;
 ctx.beginPath();
 for(let x=startX;x<endX;x+=gridSize){
 ctx.moveTo(x,startY);ctx.lineTo(x,endY);
@@ -2094,6 +3113,38 @@ ctx.beginPath();ctx.ellipse(bx+s.w*0.2,by+s.h*0.15,s.w*0.12,s.h*0.1,0,0,Math.PI*
 }
 }
 }
+
+// Fire trail
+if(fireTrail)fireTrail.forEach(seg=>{
+const alpha=Math.min(1,seg.life)*0.6;
+ctx.globalAlpha=alpha;
+const flicker=Math.sin(gameTime*12+seg.x)*3;
+ctx.fillStyle='#f80';ctx.fillRect(seg.x-seg.width/2,seg.y-seg.width/2+flicker,seg.width,seg.width);
+ctx.fillStyle='#f40';ctx.fillRect(seg.x-seg.width/4,seg.y-seg.width/4+flicker,seg.width/2,seg.width/2);
+ctx.globalAlpha=1;
+});
+
+// Mines
+if(mines)mines.forEach(m=>{
+ctx.fillStyle=m.armed?'#f44':'#844';
+ctx.fillRect(m.x-6,m.y-6,12,12);
+ctx.fillStyle=m.armed?'#ff0':'#664';
+ctx.fillRect(m.x-2,m.y-2,4,4);
+if(m.armed){
+ctx.globalAlpha=0.3+Math.sin(gameTime*6)*0.2;
+ctx.strokeStyle='#f44';ctx.lineWidth=1;
+ctx.beginPath();ctx.arc(m.x,m.y,m.blast*0.3,0,Math.PI*2);ctx.stroke();
+ctx.globalAlpha=1;
+}
+});
+
+// Boomerangs
+if(boomerangs)boomerangs.forEach(b=>{
+ctx.save();ctx.translate(b.x,b.y);ctx.rotate(gameTime*8);
+ctx.fillStyle='#fa4';
+ctx.fillRect(-6,-2,12,4);ctx.fillRect(-2,-6,4,12);
+ctx.restore();
+});
 
 // Magic circles on ground
 if(magicCircles)magicCircles.forEach(mc=>{
@@ -2290,6 +3341,34 @@ const bw=e.r*2;
 ctx.fillStyle='#333';ctx.fillRect(e.x-bw/2,e.y-e.r-8,bw,3);
 ctx.fillStyle='#e44';ctx.fillRect(e.x-bw/2,e.y-e.r-8,bw*(e.hp/e.maxHp),3);
 }
+// Shield indicator
+if(e.shieldUp){
+ctx.strokeStyle='#8cf';ctx.lineWidth=2;ctx.globalAlpha=0.6+Math.sin(gameTime*4)*0.2;
+ctx.beginPath();ctx.arc(e.x,e.y+bob,e.r+4,0,Math.PI*2);ctx.stroke();
+ctx.globalAlpha=1;
+}
+// Elite crown
+if(e.isElite){
+ctx.fillStyle='#ff0';ctx.font='8px sans-serif';ctx.textAlign='center';
+ctx.fillText('👑',e.x,e.y-e.r-10);
+}
+// Healer + icon
+if(e.type==='healer'){
+ctx.fillStyle='#4e8';ctx.font='bold 8px sans-serif';ctx.textAlign='center';
+ctx.fillText('+',e.x,e.y-e.r-4);
+}
+// Exploder fuse flash
+if(e.type==='exploder'&&e.fuseTimer>0){
+ctx.globalAlpha=Math.sin(gameTime*20)>0?0.8:0.2;
+ctx.fillStyle='#ff0';ctx.beginPath();ctx.arc(e.x,e.y,e.r+5,0,Math.PI*2);ctx.fill();
+ctx.globalAlpha=1;
+}
+// Slow visual
+if(e.slowTimer>0){
+ctx.globalAlpha=0.4;ctx.fillStyle='#8ef';
+ctx.fillRect(e.x-e.r,e.y+e.r+2,e.r*2*(e.slowTimer/2),2);
+ctx.globalAlpha=1;
+}
 });
 
 // Projectiles — level-dependent color/size
@@ -2311,6 +3390,27 @@ ctx.beginPath();ctx.arc(p.x,p.y,p.r+4,0,Math.PI*2);ctx.fill();
 ctx.globalAlpha=1;
 }
 });
+
+// Enemy projectiles
+if(enemyProjectiles)enemyProjectiles.forEach(ep=>{
+ctx.fillStyle=ep.color||'#4cc';
+ctx.beginPath();ctx.arc(ep.x,ep.y,ep.r,0,Math.PI*2);ctx.fill();
+ctx.globalAlpha=0.3;
+ctx.beginPath();ctx.arc(ep.x-ep.vx*0.02,ep.y-ep.vy*0.02,ep.r*0.6,0,Math.PI*2);ctx.fill();
+ctx.globalAlpha=1;
+});
+
+// Frost nova visual
+if(WEAPONS.frost.level>0&&weaponTimers.frost>2){
+const frostAlpha=Math.max(0,(weaponTimers.frost-2)*2);
+const frostLv=WEAPONS.frost.level;
+const frostR=[0,90,100,100,120,140][frostLv];
+const effR=playerEvolutions.includes('absoluteZero')?frostR*2:frostR;
+ctx.globalAlpha=frostAlpha*0.3;
+ctx.strokeStyle='#8ef';ctx.lineWidth=3;
+ctx.beginPath();ctx.arc(player.x,player.y,effR*(1-frostAlpha+0.5),0,Math.PI*2);ctx.stroke();
+ctx.globalAlpha=1;
+}
 
 // Orbit weapons — level-dependent color/glow
 if(WEAPONS.orbit.level>0){
@@ -2413,7 +3513,40 @@ ctx.fillText(f.text,f.x,f.y);
 });
 ctx.globalAlpha=1;
 
+// Lava pools (in world space)
+if(lavaPoolsArr&&lavaPoolsArr.length>0){
+for(let li=0;li<lavaPoolsArr.length;li++){
+const lp=lavaPoolsArr[li];
+const lsx=lp.x-camX+W/2,lsy=lp.y-camY+H/2;
+if(lsx+lp.r<-50||lsx-lp.r>W+50||lsy+lp.r<-50||lsy-lp.r>H+50)continue;
+ctx.globalAlpha=0.7+Math.sin(gameTime*3+li)*0.15;
+ctx.fillStyle='#c20';
+ctx.beginPath();ctx.arc(lp.x,lp.y,lp.r,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#f60';
+ctx.beginPath();ctx.arc(lp.x,lp.y,lp.r*0.6,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#fa0';
+ctx.globalAlpha=0.4+Math.sin(gameTime*5+li*2)*0.3;
+ctx.beginPath();ctx.arc(lp.x+Math.sin(gameTime*2+li)*5,lp.y+Math.cos(gameTime*2+li)*5,lp.r*0.3,0,Math.PI*2);ctx.fill();
+ctx.globalAlpha=1;
+}
+}
+
 ctx.restore();// world transform
+
+// Stage overlay (fog for forest)
+if(selectedStage&&selectedStage.overlay){
+ctx.fillStyle=selectedStage.overlay;ctx.fillRect(0,0,W,H);
+}
+// Stage particles (ember/snow) in screen space
+if(stageParticles&&stageParticles.length>0){
+for(let si=0;si<stageParticles.length;si++){
+const sp=stageParticles[si];
+ctx.globalAlpha=Math.min(1,sp.life);
+ctx.fillStyle=sp.color;
+ctx.fillRect(sp.x,sp.y,sp.r,sp.r);
+}
+ctx.globalAlpha=1;
+}
 
 // Edge indicators (screen space)
 enemies.forEach(e=>{
@@ -2445,6 +3578,85 @@ ctx.fillStyle='rgba(255,255,255,0.4)';ctx.fill();
 }
 
 // Menu render
+// Codex
+const domCodex=document.getElementById('codexScreen');
+const domCodexContent=document.getElementById('codexContent');
+let codexTab='weapons';
+
+function showCodex(){
+document.getElementById('pauseScreen').style.display='none';
+domCodex.style.display='flex';
+renderCodexTab(codexTab);
+}
+function hideCodex(){
+domCodex.style.display='none';
+document.getElementById('pauseScreen').style.display='flex';
+}
+function switchCodexTab(tab){
+codexTab=tab;
+document.querySelectorAll('#codexScreen .codex-tab').forEach(t=>{
+t.classList.toggle('active',t.textContent.includes(tab==='weapons'?'무기':tab==='passives'?'패시브':'진화'));
+});
+renderCodexTab(tab);
+}
+function renderCodexTab(tab){
+let html='';
+if(tab==='weapons'){
+const allW={...WEAPONS,...SUB_WEAPONS};
+const wIcons={projectile:'⚔',aura:'◎',orbit:'◈',lightning:'⚡',firewall:'🔥',frost:'❄',boomerang:'🪃',landmine:'💣',
+shieldBash:'🛡',magicCircle:'🔮',flurry:'👊',familiar:'🌀'};
+for(let k in allW){
+const w=allW[k];
+const isSub=!!SUB_WEAPONS[k];
+const owned=isSub?(playerSubWeapons&&playerSubWeapons.includes(k)):(playerWeapons&&playerWeapons.includes(k));
+html+=`<div class="codex-card${owned?'':' locked'}">`;
+html+=`<h4>${wIcons[k]||''} ${w.name} ${isSub?'(보조)':''}</h4>`;
+html+=`<div class="cdesc">${w.desc}</div>`;
+html+=`<div class="cstats">`;
+for(let lv=1;lv<=w.maxLv;lv++){
+const s=getWeaponStats(k,lv);
+html+=`Lv${lv}: ${formatWeaponStat(k,s)}<br>`;
+}
+html+=`</div></div>`;
+}
+}else if(tab==='passives'){
+for(let k in PASSIVES){
+const p=PASSIVES[k];
+const owned=playerPassives&&playerPassives.includes(k);
+html+=`<div class="codex-card${owned?'':' locked'}">`;
+html+=`<h4>${p.name}</h4>`;
+html+=`<div class="cdesc">${p.desc}</div>`;
+html+=`<div class="cstats">`;
+for(let lv=1;lv<=p.maxLv;lv++){
+html+=`Lv${lv}: ${getPassiveStats(k,lv)}<br>`;
+}
+html+=`</div></div>`;
+}
+}else if(tab==='evolutions'){
+for(let k in EVOLUTIONS){
+const ev=EVOLUTIONS[k];
+const found=discoveredEvolutions.includes(k);
+html+=`<div class="codex-card${found?'':' locked'}">`;
+if(found){
+html+=`<h4 style="color:${ev.color}">★ ${ev.name}</h4>`;
+html+=`<div class="cdesc">${ev.desc}</div>`;
+html+=`<div class="evo-recipe">`;
+html+=`<span class="evo-icon" style="border-color:${WEAPONS[ev.requires.weapon].color}">${WEAPONS[ev.requires.weapon].name}</span>`;
+html+=`<span class="evo-plus">+</span>`;
+html+=`<span class="evo-icon">${PASSIVES[ev.requires.passive].name}</span>`;
+html+=`<span class="evo-equals">=</span>`;
+html+=`<span class="evo-result" style="color:${ev.color}">${ev.name}</span>`;
+html+=`</div>`;
+}else{
+html+=`<h4>???</h4>`;
+html+=`<div class="cdesc">힌트: ${WEAPONS[ev.requires.weapon].name} Lv5 + ??? Lv5</div>`;
+}
+html+=`</div>`;
+}
+}
+domCodexContent.innerHTML=html;
+}
+
 function menuRender(){
 if(state!=='menu')return;
 ctx.clearRect(0,0,W,H);
