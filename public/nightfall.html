@@ -380,7 +380,7 @@ cv.addEventListener('touchcancel',endTouch);
 // Mobile pause button
 const pb=document.createElement('button');pb.id='mobilePause';
 pb.textContent='일시정지';
-pb.style.cssText='position:absolute;top:52px;left:12px;z-index:100;background:#111;color:#fff;border:2px solid #444;font-family:"Press Start 2P",monospace;font-size:7px;padding:6px 10px;display:none;cursor:pointer;box-shadow:2px 2px 0 #000;';
+pb.style.cssText='position:absolute;top:52px;left:12px;z-index:100;background:#111;color:#fff;border:2px solid #444;font-family:"Press Start 2P",monospace;font-size:9px;padding:8px 12px;display:none;cursor:pointer;box-shadow:2px 2px 0 #000;';
 pb.onclick=()=>{if(state==='playing')pauseGame();else if(state==='paused')resumeGame();};
 document.body.appendChild(pb);
 }
