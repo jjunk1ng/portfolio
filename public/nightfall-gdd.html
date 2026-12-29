@@ -164,8 +164,8 @@ th,td{padding:8px 10px;min-width:60px}
 <h3>1-3. 조작 방식</h3>
 <table>
 <tr><th>플랫폼</th><th>이동</th><th>공격</th><th>일시정지</th></tr>
-<tr><td>PC</td><td>WASD / 방향키</td><td>자동</td><td>ESC</td></tr>
-<tr><td>모바일</td><td>가상 조이스틱 (좌측 터치)</td><td>자동</td><td>우상단 버튼</td></tr>
+<tr><td>PC</td><td>WASD / 방향키 (한영 무관)</td><td>자동</td><td>ESC</td></tr>
+<tr><td>모바일</td><td>가상 조이스틱 (화면 아무 곳 터치)</td><td>자동</td><td>좌상단 "일시정지" 버튼</td></tr>
 </table>
 </div>
 
@@ -807,13 +807,23 @@ th,td{padding:8px 10px;min-width:60px}
 <li>각 카드에 <strong>애니메이션 미리보기 캔버스</strong> 포함</li>
 </ul>
 
+<h4>카테고리 태그<span class="tag v2">v2.0</span></h4>
+<p>각 카드 상단에 유형 구분 태그가 표시됩니다:</p>
+<table>
+<tr><th>태그</th><th>색상</th><th>대상</th></tr>
+<tr><td><strong>무기</strong></td><td>노란색</td><td>주무기 신규/업그레이드</td></tr>
+<tr><td><strong>보조무기</strong></td><td>청록색</td><td>보조무기 신규/업그레이드</td></tr>
+<tr><td><strong>패시브</strong></td><td>초록색</td><td>패시브 업그레이드</td></tr>
+<tr><td><strong>진화</strong></td><td>금색</td><td>무기 진화</td></tr>
+</table>
+
 <h4>카드 내 정보</h4>
 <table>
 <tr><th>유형</th><th>표시 내용</th></tr>
-<tr><td>신규 무기</td><td>무기 설명 + 미리보기 + Lv1 획득 시 스탯</td></tr>
-<tr><td>무기 업그레이드</td><td>현재 스탯 → 강화 후 스탯 비교 + 변경점 설명</td></tr>
-<tr><td>패시브</td><td>현재 수치 → 적용 후 수치 비교</td></tr>
-<tr><td>진화</td><td>기존 무기 → 진화 무기 변환 미리보기 + 진화 효과 설명</td></tr>
+<tr><td>신규 무기</td><td>카테고리 태그 + 무기 설명 + 미리보기 + Lv1 획득 시 스탯</td></tr>
+<tr><td>무기 업그레이드</td><td>카테고리 태그 + 현재 스탯 → 강화 후 스탯 비교 + 변경점 설명</td></tr>
+<tr><td>패시브</td><td>카테고리 태그 + 현재 수치 → 적용 후 수치 비교</td></tr>
+<tr><td>진화</td><td>카테고리 태그 + 기존 무기 → 진화 무기 변환 미리보기 + 진화 효과 설명</td></tr>
 </table>
 
 <h4>특수 카드 강조</h4>
@@ -1007,7 +1017,7 @@ th,td{padding:8px 10px;min-width:60px}
 
 <h3>17-1. 터치 조작</h3>
 <ul>
-<li><strong>가상 조이스틱</strong>: 화면 왼쪽 절반 터치 시 활성화. 반투명 원형 베이스(60px) + 추적 노브</li>
+<li><strong>가상 조이스틱</strong>: 화면 아무 곳 터치 시 활성화. 반투명 원형 베이스(60px) + 추적 노브</li>
 <li>10px 데드존, 정규화된 방향 입력, 손 떼면 소멸</li>
 <li>멀티터치 안전 (터치 ID 추적)</li>
 </ul>
@@ -1017,18 +1027,21 @@ th,td{padding:8px 10px;min-width:60px}
 <table>
 <tr><th>요소</th><th>PC</th><th>모바일</th></tr>
 <tr><td>레벨업 카드</td><td>가로 3열 배치, 280px</td><td>세로 1열, 화면 너비 90%</td></tr>
-<tr><td>캐릭터 선택</td><td>가로 4열</td><td>세로 1열, 85vw</td></tr>
+<tr><td>캐릭터 선택</td><td>가로 4열</td><td>2×2 그리드</td></tr>
 <tr><td>스테이지 선택</td><td>가로 4열</td><td>2×2 그리드</td></tr>
-<tr><td>폰트 크기</td><td>7~10px</td><td>9~12px</td></tr>
-<tr><td>일시정지</td><td>ESC 키</td><td>우상단 ▌▌ 버튼</td></tr>
-<tr><td>이동</td><td>WASD / 방향키</td><td>가상 조이스틱</td></tr>
+<tr><td>폰트 크기</td><td>9~14px (확대)</td><td>7~12px</td></tr>
+<tr><td>일시정지</td><td>ESC 키</td><td>좌상단 "일시정지" 버튼 (플레이 중에만 표시)</td></tr>
+<tr><td>이동</td><td>WASD / 방향키 (한영 무관)</td><td>가상 조이스틱 (화면 아무 곳 터치)</td></tr>
 </table>
 
-<h3>17-3. 기술 처리</h3>
+<h3>17-3. 기술 처리<span class="tag v2">v2.0</span></h3>
 <ul>
 <li>뷰포트: <code>user-scalable=no, maximum-scale=1.0</code></li>
 <li>터치 이벤트 <code>preventDefault()</code>로 스크롤/줌 차단</li>
 <li>캔버스 풀스크린 렌더링, resize 이벤트 대응</li>
+<li><strong>키보드 입력</strong>: <code>e.key</code>와 <code>e.code</code> 동시 감지 — 한글 입력 모드에서도 WASD 정상 동작</li>
+<li><strong>PC 폰트 스케일링</strong>: <code>@media(min-width:769px) and (pointer:fine)</code>으로 PC 환경에서 전체 UI 폰트 크기 확대 (9~14px)</li>
+<li><strong>모바일 일시정지</strong>: 플레이 중에만 표시, 게임오버/타이틀 복귀 시 자동 숨김</li>
 </ul>
 </div>
 
@@ -1172,6 +1185,14 @@ HP 아래 보유 현황 패널 (도트 게이지). "Lv UP!" 도트 타이틀 + �
 <div class="ver-desc">
 <strong>스테이지 4종 + 업적 15종 + 스테이지별 렌더링</strong><br>
 스테이지 선택 시스템 (황혼의 들판/저주받은 숲/불타는 성채/얼어붙은 묘지). 각 스테이지 고유 배경·환경 효과·적 보정·보스 HP 배율. 업적 시스템 15종 (생존/전투/빌드/캐릭터 카테고리). 업적-스테이지 해금 연동. localStorage 기반 영구 저장. 업적 토스트 알림 UI.
+</div>
+</div>
+
+<div class="ver">
+<div class="ver-num">v2.1</div>
+<div class="ver-desc">
+<strong>UI/UX 개선 + 입력 대응</strong><br>
+레벨업 카드에 카테고리 태그 추가 (무기/보조무기/패시브/진화 색상 구분). WASD 한글 입력 모드 대응 (e.code 동시 감지). PC 전용 폰트 크기 확대 (미디어쿼리 분리). 모바일 조이스틱 화면 전체 영역 활성화. 일시정지 버튼 플레이 중에만 표시.
 </div>
 </div>
 
