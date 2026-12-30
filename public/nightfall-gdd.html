@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NIGHTFALL - 게임 기획문서 (GDD) v2.0</title>
+<title>NIGHTFALL - 게임 기획문서 (GDD) v3.0</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0a0a1a;--surface:#111;--surface2:#1a1a2e;--border:#2a2a3e;--text:#e0e0e0;--text2:#888;--accent:#ff0;--accent2:#f84;--red:#e44;--green:#4f8;--blue:#4af;--purple:#c6f}
@@ -57,6 +57,7 @@ tr:nth-child(even) td{background:rgba(255,255,255,0.02)}
 .tag.sub{background:rgba(0,238,238,0.15);color:#0ee;border:1px solid rgba(0,238,238,0.3)}
 .tag.evo{background:rgba(255,215,0,0.2);color:#ffd700;border:1px solid rgba(255,215,0,0.4)}
 .tag.v2{background:rgba(255,100,50,0.15);color:#f84;border:1px solid rgba(255,100,50,0.4);font-size:9px;vertical-align:middle;margin-left:8px;letter-spacing:0.5px}
+.tag.v3{background:rgba(0,220,180,0.15);color:#0db;border:1px solid rgba(0,220,180,0.4);font-size:9px;vertical-align:middle;margin-left:8px;letter-spacing:0.5px}
 
 .flow{display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}
 .flow .step{background:var(--surface);border:1px solid var(--border);padding:8px 14px;border-radius:4px;font-size:13px}
@@ -102,7 +103,7 @@ th,td{padding:8px 10px;min-width:60px}
 <!-- HEADER -->
 <div class="doc-header">
 <h1>NIGHTFALL</h1>
-<div class="subtitle">GAME DESIGN DOCUMENT (GDD) v2.0</div>
+<div class="subtitle">GAME DESIGN DOCUMENT (GDD) v3.0</div>
 <div class="meta">
 <span>장르: 로그라이크 서바이벌</span>
 <span>플랫폼: Web (PC + Mobile)</span>
@@ -118,21 +119,21 @@ th,td{padding:8px 10px;min-width:60px}
 <li><a href="#s1">게임 개요</a></li>
 <li><a href="#s2">핵심 게임플레이 루프</a></li>
 <li><a href="#s3">캐릭터 시스템</a></li>
-<li><a href="#s4">무기 시스템</a></li>
-<li><a href="#s5">무기 진화 시스템</a> <span class="tag v2">v2.0</span></li>
-<li><a href="#s6">보조무기 시스템 (시너지)</a></li>
+<li><a href="#s4">무기 시스템</a> <span class="tag v3">v3.0</span></li>
+<li><a href="#s5">무기 진화 시스템</a> <span class="tag v2">v2.0</span> <span class="tag v3">v3.0</span></li>
+<li><a href="#s6">보조무기 시스템 (시너지)</a> <span class="tag v3">v3.0</span></li>
 <li><a href="#s7">패시브 시스템</a></li>
-<li><a href="#s8">적 시스템</a> <span class="tag v2">v2.0</span></li>
-<li><a href="#s9">보스 시스템</a></li>
+<li><a href="#s8">적 시스템</a> <span class="tag v2">v2.0</span> <span class="tag v3">v3.0</span></li>
+<li><a href="#s9">보스 시스템</a> <span class="tag v3">v3.0</span></li>
 <li><a href="#s10">스테이지 시스템</a> <span class="tag v2">v2.0</span></li>
-<li><a href="#s11">맵 시스템</a></li>
+<li><a href="#s11">맵 시스템</a> <span class="tag v3">v3.0</span></li>
 <li><a href="#s12">아이템 시스템</a></li>
-<li><a href="#s13">레벨업 & UI/UX</a></li>
-<li><a href="#s14">도감 시스템</a> <span class="tag v2">v2.0</span></li>
+<li><a href="#s13">레벨업 & UI/UX</a> <span class="tag v3">v3.0</span></li>
+<li><a href="#s14">도감 시스템</a> <span class="tag v2">v2.0</span> <span class="tag v3">v3.0</span></li>
 <li><a href="#s15">업적 시스템</a> <span class="tag v2">v2.0</span></li>
-<li><a href="#s16">비주얼 & 아트 디렉션</a></li>
-<li><a href="#s17">모바일 대응</a></li>
-<li><a href="#s18">밸런스 설계</a></li>
+<li><a href="#s16">비주얼 & 아트 디렉션</a> <span class="tag v3">v3.0</span></li>
+<li><a href="#s17">모바일 대응</a> <span class="tag v3">v3.0</span></li>
+<li><a href="#s18">밸런스 설계</a> <span class="tag v3">v3.0</span></li>
 <li><a href="#s19">개발 히스토리</a></li>
 </ol>
 </div>
@@ -157,7 +158,7 @@ th,td{padding:8px 10px;min-width:60px}
 <li><strong>스테이지 시스템</strong> — 4개 고유 스테이지, 각기 다른 환경 효과와 난이도</li>
 <li><strong>무기 진화</strong> — 무기 Lv5 + 패시브 Lv5 조합으로 8종 진화 무기 해금</li>
 <li><strong>업적 & 도감</strong> — 15개 업적 달성, 진화 족보 수집, 스테이지 해금 연동</li>
-<li><strong>도트 아트</strong> — 레트로 픽셀아트 비주얼과 NIGHTFALL 테마의 황혼 배경</li>
+<li><strong>테라리아 인스파이어드 아트</strong> — 테라리아풍 픽셀아트 비주얼과 NIGHTFALL 테마의 황혼 배경<span class="tag v3">v3.0</span></li>
 <li><strong>크로스 플랫폼</strong> — PC(키보드) + 모바일(터치 조이스틱) 동시 지원</li>
 </ul>
 
@@ -365,6 +366,20 @@ th,td{padding:8px 10px;min-width:60px}
 <tr><td>Lv4</td><td>80</td><td>60</td><td>6</td><td>진홍 + 파티클</td></tr>
 <tr><td>Lv5</td><td>100</td><td>80</td><td>8</td><td>금색 + 폭발 글로우</td></tr>
 </table>
+
+<h3>4-4. 무기 이펙트 비주얼 오버홀<span class="tag v3">v3.0</span></h3>
+<p>모든 무기 이펙트가 테라리아풍 스프라이트 기반으로 전면 리디자인되었습니다.</p>
+<table>
+<tr><th>무기</th><th>기존 이펙트</th><th>v3.0 리디자인</th></tr>
+<tr><td><strong>투사체</strong></td><td>단색 원형 탄환</td><td>회전된 화살 스프라이트 + 꼬리 트레일</td></tr>
+<tr><td><strong>오라</strong></td><td>반투명 원형</td><td>회전하는 가시/다이아몬드 링</td></tr>
+<tr><td><strong>회전체</strong></td><td>원형 오브</td><td>크리스탈/다이아몬드 형태 + 궤적 트레일</td></tr>
+<tr><td><strong>번개</strong></td><td>직선 볼트</td><td>지그재그 볼트 렌더링 (세그먼트 기반)</td></tr>
+<tr><td><strong>화염벽</strong></td><td>반투명 사각 트레일</td><td>깜빡이는 불꽃 파티클 (flickering flame)</td></tr>
+<tr><td><strong>빙결</strong></td><td>반투명 원형 확장</td><td>얼음 결정 링 확장 애니메이션</td></tr>
+<tr><td><strong>부메랑</strong></td><td>회전 사각형</td><td>곡선 칼날 + 잔상(afterimage)</td></tr>
+<tr><td><strong>지뢰</strong></td><td>점멸 원형</td><td>도화선 달린 폭탄 + 링 폭발 이펙트</td></tr>
+</table>
 </div>
 
 <!-- 5. 무기 진화 시스템 -->
@@ -432,7 +447,21 @@ th,td{padding:8px 10px;min-width:60px}
 </tr>
 </table>
 
-<h3>5-3. 진화 UI</h3>
+<h3>5-3. 진화 상세 설명<span class="tag v3">v3.0</span></h3>
+<p>각 진화 무기의 세부 메커니즘이 도감에서 확인 가능하며, 애니메이션 미리보기와 상세 설명이 제공됩니다.</p>
+<table>
+<tr><th>진화 무기</th><th>상세 메커니즘 (detail)</th></tr>
+<tr><td><span class="tag evo">관통 레이저</span></td><td>발사체가 무한 관통하며 타격한 적의 수만큼 데미지 감소 없이 직진. 화면 끝까지 도달</td></tr>
+<tr><td><span class="tag evo">생명의 폭풍</span></td><td>오라 범위 내 적에게 데미지를 줄 때마다 가한 데미지의 10%를 HP로 회복. 범위 확장 + 초록 흡수 파티클</td></tr>
+<tr><td><span class="tag evo">공허의 궤도</span></td><td>회전체가 접근하는 적을 궤도 안쪽으로 흡인. 흡인력은 거리에 반비례하며 궤도 중심으로 끌어당겨 연속 타격</td></tr>
+<tr><td><span class="tag evo">뇌신의 심판</span></td><td>번개 타격 시 주변 적 3체에게 연쇄 전이. 체인 데미지는 원본의 60%. 배치 처리 방식으로 성능 최적화</td></tr>
+<tr><td><span class="tag evo">인페르노</span></td><td>화염벽 위에서 사망한 적이 반경 80px 폭발 발생. 폭발 연쇄는 1회로 제한 (무한 연쇄 차단)</td></tr>
+<tr><td><span class="tag evo">절대영도</span></td><td>빙결 확률 50%로 상승, 범위 2배. 빙결된 적은 3초간 완전 정지 + 얼음 오버레이. 빙결 중 받는 데미지 +30%</td></tr>
+<tr><td><span class="tag evo">회전 대검</span></td><td>부메랑이 플레이어 주위를 영구 공전. 반경 150px, 공전 속도 증가. 접촉한 모든 적에게 지속 관통 데미지</td></tr>
+<tr><td><span class="tag evo">확산 폭탄</span></td><td>폭발 시 미니 지뢰 4개를 사방에 추가 생성. 미니 지뢰 데미지는 원본의 40%. 연쇄 생성은 1회로 제한</td></tr>
+</table>
+
+<h3>5-4. 진화 UI</h3>
 <ul>
 <li><strong>진화 카드</strong>: 금색 테두리 + 무지개빛 반짝임(rainbow shimmer) 애니메이션</li>
 <li>카드 내 "진화" 뱃지 표시, 기존 무기 → 진화 무기 변환 미리보기</li>
@@ -489,6 +518,16 @@ th,td{padding:8px 10px;min-width:60px}
 <td>1체, dmg 10, 1.2회/s</td>
 <td>3체, dmg 25, 1.8회/s</td>
 </tr>
+</table>
+
+<h3>6-3. 보조무기 비주얼 이펙트 추가<span class="tag v3">v3.0</span></h3>
+<p>각 보조무기에 테라리아풍 비주얼 이펙트가 추가되었습니다.</p>
+<table>
+<tr><th>보조무기</th><th>추가된 비주얼 이펙트</th></tr>
+<tr><td><strong>방패 충격</strong></td><td>방패 호(arc) 이펙트 — 반원형 충격파가 전방에 표시</td></tr>
+<tr><td><strong>마법진</strong></td><td>룬 서클 — 바닥에 회전하는 마법 문양 + 글로우 파티클</td></tr>
+<tr><td><strong>연타</strong></td><td>주먹 임팩트 — 타격 지점에 별/충격 이펙트 표시</td></tr>
+<tr><td><strong>소환수</strong></td><td>패밀리어 스프라이트 — 고유 얼굴 스프라이트를 가진 정령 렌더링</td></tr>
 </table>
 </div>
 
@@ -600,6 +639,22 @@ th,td{padding:8px 10px;min-width:60px}
 <li>모든 적은 플레이어를 향해 직선 이동 (구조물에 의해 차단됨)</li>
 <li>접촉 시 데미지 + 플레이어 0.5초 무적</li>
 </ul>
+
+<h3>8-6. 테라리아풍 스프라이트 리디자인<span class="tag v3">v3.0</span></h3>
+<p>모든 적 스프라이트가 테라리아 몬스터 디자인에서 영감을 받아 리디자인되었습니다.</p>
+<table>
+<tr><th>적 타입</th><th>테라리아 영감</th><th>스프라이트 크기</th><th>신규 스프라이트 설명</th></tr>
+<tr><td><strong>basic (일반)</strong></td><td>Zombie</td><td>12×14</td><td>인간형 좀비, 너덜한 옷, 느릿한 팔 자세</td></tr>
+<tr><td><strong>fast (빠른)</strong></td><td>Demon Eye</td><td>10×10</td><td>날아다니는 눈알 + 작은 날개, 혈관 디테일</td></tr>
+<tr><td><strong>tank (탱커)</strong></td><td>Granite Golem</td><td>14×14</td><td>묵직한 블록형 몸체, 단단한 돌 질감</td></tr>
+<tr><td><strong>ranged (원거리)</strong></td><td>Skeleton Archer</td><td>12×14</td><td>해골 궁수, 활을 든 포즈</td></tr>
+<tr><td><strong>exploder (자폭)</strong></td><td>Bomb</td><td>10×12</td><td>둥근 폭탄 형태, 꼭대기 도화선</td></tr>
+<tr><td><strong>healer (치유사)</strong></td><td>Fairy / Wisp</td><td>10×12</td><td>반투명 발광체, 에테르 글로우 효과</td></tr>
+<tr><td><strong>splitter (분열)</strong></td><td>Slime</td><td>12×10</td><td>젤리 블롭 형태, 내부 핵 디테일</td></tr>
+<tr><td><strong>shielded (보호막)</strong></td><td>Armored Skeleton</td><td>12×14</td><td>갑옷 입은 해골, 전면 방패</td></tr>
+<tr><td><strong>poison (독)</strong></td><td>Hornet</td><td>12×12</td><td>곤충형, 독침과 날개</td></tr>
+<tr><td><strong>fire (화염)</strong></td><td>Fire Imp</td><td>12×12</td><td>악마형, 주변 불꽃 이펙트</td></tr>
+</table>
 </div>
 
 <!-- 9. 보스 시스템 -->
@@ -630,6 +685,17 @@ th,td{padding:8px 10px;min-width:60px}
 <li>등장 시 화면 흔들림 + 경고음 + "⚠ [이름] 등장!" 텍스트</li>
 <li>처치 시 경험치 보석 8개 원형 드롭 + 대형 파티클 + 처치 텍스트</li>
 </ul>
+
+<h3>9-4. 보스 스프라이트 리디자인<span class="tag v3">v3.0</span></h3>
+<p>각 보스에 고유 픽셀아트 스프라이트가 적용되었습니다 (ps=3 스케일).</p>
+<table>
+<tr><th>보스</th><th>스프라이트 크기</th><th>디자인 컨셉</th><th>특징</th></tr>
+<tr><td><strong>어둠의 기사</strong></td><td>20×20</td><td>Armored Knight</td><td>뿔 달린 투구, 대검, 망토</td></tr>
+<tr><td><strong>피의 군주</strong></td><td>20×18</td><td>Brain Mass</td><td>촉수, 혈관, 맥동하는 뇌 형태</td></tr>
+<tr><td><strong>죽음의 사신</strong></td><td>20×20</td><td>Floating Skull</td><td>공중 부유 해골, 분리된 양손</td></tr>
+<tr><td><strong>암흑 드래곤</strong></td><td>20×20</td><td>Dragon</td><td>펼친 날개, 뿔, 입에서 나오는 화염</td></tr>
+<tr><td><strong>뱀파이어 로드</strong></td><td>20×22</td><td>Regal Vampire</td><td>왕관, 긴 망토, 홀(scepter)</td></tr>
+</table>
 </div>
 
 <!-- 10. 스테이지 시스템 -->
@@ -757,6 +823,26 @@ th,td{padding:8px 10px;min-width:60px}
 <div class="label">충돌 처리</div>
 <p>축 분리(Axis-Separated) 충돌 검사로 벽 슬라이딩 가능. 플레이어는 ~20×20 히트박스, 적은 2r×2r 히트박스 사용.</p>
 </div>
+
+<h3>11-3. 스테이지별 타일 텍스처<span class="tag v3">v3.0</span></h3>
+<p>각 스테이지의 바닥 타일에 고유한 텍스처 디테일이 추가되었습니다.</p>
+<table>
+<tr><th>스테이지</th><th>타일 텍스처</th><th>디테일 요소</th></tr>
+<tr><td><strong>황혼의 들판</strong></td><td>잔디/돌</td><td>풀잎 디테일, 작은 돌멩이 랜덤 배치</td></tr>
+<tr><td><strong>저주받은 숲</strong></td><td>이끼/버섯</td><td>이끼 패턴, 작은 버섯 오브젝트</td></tr>
+<tr><td><strong>불타는 성채</strong></td><td>균열/불씨</td><td>바닥 갈라진 균열, 불씨 파티클 발생 지점</td></tr>
+<tr><td><strong>얼어붙은 묘지</strong></td><td>얼음/서리</td><td>서리 결정 패턴, 얼음 반사 효과</td></tr>
+</table>
+
+<h3>11-4. 스테이지 전용 구조물<span class="tag v3">v3.0</span></h3>
+<p>기본 구조물 8종에 더해 스테이지별 고유 구조물 8종이 추가되었습니다. 총 <strong>16종</strong>.</p>
+<table>
+<tr><th>스테이지</th><th>구조물 1</th><th>구조물 2</th><th>설명</th></tr>
+<tr><td><strong>황혼의 들판</strong></td><td>마차 (wagon)</td><td>이정표 (signpost)</td><td>부서진 마차, 갈림길 이정표</td></tr>
+<tr><td><strong>저주받은 숲</strong></td><td>거대 버섯 (mushroom)</td><td>거미줄 나무 (cobweb_tree)</td><td>발광 버섯, 거미줄 걸린 고목</td></tr>
+<tr><td><strong>불타는 성채</strong></td><td>아치문 (arch)</td><td>갑옷 거치대 (armor)</td><td>무너진 성문 아치, 빈 갑옷 받침대</td></tr>
+<tr><td><strong>얼어붙은 묘지</strong></td><td>얼음 기둥 (ice_pillar)</td><td>얼어붙은 관 (frozen_coffin)</td><td>투명 얼음 기둥, 서리 덮인 관</td></tr>
+</table>
 </div>
 
 <!-- 12. 아이템 시스템 -->
@@ -816,6 +902,15 @@ th,td{padding:8px 10px;min-width:60px}
 <tr><td><strong>패시브</strong></td><td>초록색</td><td>패시브 업그레이드</td></tr>
 <tr><td><strong>진화</strong></td><td>금색</td><td>무기 진화</td></tr>
 </table>
+
+<h4>카테고리 아이콘<span class="tag v3">v3.0</span></h4>
+<p>태그 앞에 카테고리별 아이콘이 추가되었습니다:</p>
+<ul>
+<li>⚔ 무기 (검 아이콘)</li>
+<li>🛡 보조무기 (방패 아이콘)</li>
+<li>⭐ 패시브 (별 아이콘)</li>
+<li>👑 진화 (왕관 아이콘)</li>
+</ul>
 
 <h4>카드 내 정보</h4>
 <table>
@@ -882,6 +977,35 @@ th,td{padding:8px 10px;min-width:60px}
 <li>📖 도감(Codex) 버튼 — 무기, 패시브, 진화 족보 확인</li>
 <li>모바일: 우상단 "▌▌" 버튼으로 동일 기능</li>
 </ul>
+
+<h3>13-6. 히든 치트 메뉴<span class="tag v3">v3.0</span></h3>
+<div class="highlight red">
+<div class="label">HIDDEN MENU 시스템</div>
+<p>일시정지(PAUSED) 상태에서 화면을 <strong>5회 연속 탭</strong>하면 히든 치트 메뉴가 열립니다.</p>
+<ul>
+<li>무기/패시브 즉시 획득</li>
+<li>레벨 조정 (+/-)</li>
+<li>보유 전부 MAX</li>
+<li>무적 모드 토글</li>
+<li>적 전멸</li>
+</ul>
+</div>
+
+<h3>13-7. 레벨업 선택지 가중치<span class="tag v3">v3.0</span></h3>
+<table>
+<tr><th>선택지 유형</th><th>가중치</th><th>설명</th></tr>
+<tr><td>진화 카드</td><td>×10</td><td>조건 충족 시 거의 확정 등장</td></tr>
+<tr><td>보유 무기/패시브 업그레이드</td><td>×3</td><td>빌드 집중 유도</td></tr>
+<tr><td>시너지 보조무기</td><td>×2</td><td>직업 정체성 강화</td></tr>
+<tr><td>신규 무기/패시브</td><td>×1</td><td>기본 (다양성 보장)</td></tr>
+</table>
+
+<h3>13-8. 테라리아풍 UI 스타일<span class="tag v3">v3.0</span></h3>
+<ul>
+<li>모든 UI 패널에 <strong>테라리아 스타일 인셋 보더</strong> 적용 (좌상단 밝은 테두리, 우하단 어두운 테두리)</li>
+<li>HP/XP 바에 그라데이션 효과 적용</li>
+<li>게임오버 화면에 해골 아트 추가</li>
+</ul>
 </div>
 
 <!-- 14. 도감 시스템 -->
@@ -916,6 +1040,13 @@ th,td{padding:8px 10px;min-width:60px}
 <li>진화를 최초 달성하면 도감에 해당 레시피가 <strong>공개</strong> 상태로 전환</li>
 <li>미발견 진화는 "무기: ??? + 패시브: ??? → ???" 형태로 힌트만 표시</li>
 <li>발견 기록은 <code>localStorage</code>에 저장되어 세션 간 유지</li>
+</ul>
+
+<h3>14-4. 진화 탭 강화<span class="tag v3">v3.0</span></h3>
+<ul>
+<li>각 진화 항목에 <strong>애니메이션 미리보기 캔버스</strong> 추가 — 진화 무기의 실제 이펙트를 작은 캔버스에서 실시간 렌더링</li>
+<li><strong>상세 메커니즘 설명</strong> — 진화 효과의 세부 수치와 작동 방식 텍스트 표시</li>
+<li><strong>레시피 표기</strong> — "무기 Lv5 + 패시브 Lv5" 조건을 명시적으로 표시</li>
 </ul>
 </div>
 
@@ -982,21 +1113,33 @@ th,td{padding:8px 10px;min-width:60px}
 
 <!-- 16. 비주얼 -->
 <div class="section" id="s16">
-<h2>16. 비주얼 & 아트 디렉션</h2>
+<h2>16. 비주얼 & 아트 디렉션<span class="tag v3">v3.0</span></h2>
 
 <h3>16-1. 아트 스타일</h3>
-<p><strong>도트(픽셀) 아트</strong> 기반. 갤러그·뱀파이어 서바이벌의 레트로 감성 + NIGHTFALL 고유의 어두운 판타지 분위기를 결합합니다.</p>
+<p><strong>테라리아 인스파이어드 픽셀아트</strong> 기반. 테라리아의 디테일한 스프라이트 감성 + NIGHTFALL 고유의 어두운 판타지 분위기를 결합합니다.<span class="tag v3">v3.0</span></p>
+
+<div class="highlight blue">
+<div class="label">테라리아 UI 디자인 원칙<span class="tag v3">v3.0</span></div>
+<ul>
+<li><strong>인셋 보더 패턴</strong>: 좌상단은 밝은 색, 우하단은 어두운 색으로 입체감 표현</li>
+<li><strong>인벤토리 슬롯 스타일 패널</strong>: 모든 UI 요소에 테라리아식 슬롯 배경 적용</li>
+<li><strong>색상 톤</strong>: 따뜻한 갈색/금색 UI 프레임 + 어두운 배경 테마</li>
+</ul>
+</div>
 
 <h3>16-2. 적용 범위</h3>
 <table>
 <tr><th>요소</th><th>적용 방식</th></tr>
 <tr><td>폰트</td><td>Press Start 2P (전체 UI)</td></tr>
-<tr><td>캐릭터</td><td>16×20 픽셀 스프라이트, idle/walk 2프레임</td></tr>
-<tr><td>적</td><td>8~12px 도트 스프라이트 (갤러그 스타일)</td></tr>
-<tr><td>UI 컴포넌트</td><td>border-radius: 0, box-shadow 도트 그림자, 각진 테두리</td></tr>
+<tr><td>캐릭터</td><td>16×20 픽셀 스프라이트, idle/walk 2프레임, 테라리아풍 비율 (큰 머리:작은 몸:가는 다리)<span class="tag v3">v3.0</span></td></tr>
+<tr><td>적</td><td>10~14px 테라리아풍 스프라이트 (좀비/데몬아이/골렘/스켈레톤 등)<span class="tag v3">v3.0</span></td></tr>
+<tr><td>보스</td><td>20×20~22 고유 스프라이트 (ps=3 스케일)<span class="tag v3">v3.0</span></td></tr>
+<tr><td>UI 컴포넌트</td><td>테라리아 인셋 보더, 인벤토리 슬롯 스타일, 갈색/금색 프레임<span class="tag v3">v3.0</span></td></tr>
 <tr><td>이펙트</td><td>파티클(사각 픽셀), 데미지 숫자, 화면 흔들림</td></tr>
-<tr><td>배경</td><td>스테이지별 고유 배경 (황혼/숲/성채/묘지)</td></tr>
+<tr><td>배경</td><td>스테이지별 고유 배경 + 타일 텍스처 (황혼/숲/성채/묘지)<span class="tag v3">v3.0</span></td></tr>
 <tr><td>진화 이펙트</td><td>금색 플래시, 무지개빛 테두리, 대형 파티클 버스트</td></tr>
+<tr><td>HP/XP 바</td><td>그라데이션 효과 적용<span class="tag v3">v3.0</span></td></tr>
+<tr><td>게임오버</td><td>해골 아트 + 테라리아 패널 스타일<span class="tag v3">v3.0</span></td></tr>
 </table>
 
 <h3>16-3. 레벨별 시각 변화 원칙</h3>
@@ -1016,6 +1159,14 @@ th,td{padding:8px 10px;min-width:60px}
 <tr><td>저주받은 숲</td><td>짙은 녹색/검정</td><td>안개, 나뭇잎</td><td>이끼 흙바닥</td></tr>
 <tr><td>불타는 성채</td><td>진홍/검정</td><td>불씨(ember)</td><td>균열 돌 + 용암</td></tr>
 <tr><td>얼어붙은 묘지</td><td>청백/회색</td><td>눈보라</td><td>얼어붙은 땅</td></tr>
+</table>
+
+<h3>16-5. 무기 이펙트 리디자인 요약<span class="tag v3">v3.0</span></h3>
+<table>
+<tr><th>카테고리</th><th>이펙트 수</th><th>주요 변경</th></tr>
+<tr><td>주무기 이펙트</td><td>8종</td><td>방향 화살/가시링/크리스탈/지그재그볼트/불꽃/얼음결정/곡선칼날/도화선폭탄</td></tr>
+<tr><td>보조무기 이펙트</td><td>4종</td><td>호슬래시/룬서클/주먹임팩트/얼굴스프라이트</td></tr>
+<tr><td>합계</td><td>12종</td><td>전체 무기 이펙트 테라리아풍 스프라이트 기반으로 전환</td></tr>
 </table>
 </div>
 
@@ -1050,6 +1201,14 @@ th,td{padding:8px 10px;min-width:60px}
 <li><strong>키보드 입력</strong>: <code>e.key</code>와 <code>e.code</code> 동시 감지 — 한글 입력 모드에서도 WASD 정상 동작</li>
 <li><strong>PC 폰트 스케일링</strong>: <code>@media(min-width:769px) and (pointer:fine)</code>으로 PC 환경에서 전체 UI 폰트 크기 확대 (9~14px)</li>
 <li><strong>모바일 일시정지</strong>: 플레이 중에만 표시, 게임오버/타이틀 복귀 시 자동 숨김</li>
+</ul>
+
+<h3>17-4. 모바일 v3.0 UI 대응<span class="tag v3">v3.0</span></h3>
+<ul>
+<li>테라리아 인셋 보더 스타일이 모바일 미디어쿼리에서도 동일하게 적용</li>
+<li>히든 치트 메뉴: 모바일에서 일시정지 화면 5회 탭으로 접근 가능</li>
+<li>리롤 버튼 크기 모바일 최적화 (터치 타겟 44px 이상)</li>
+<li>카테고리 아이콘이 모바일 작은 화면에서도 가독성 유지</li>
 </ul>
 </div>
 
@@ -1164,6 +1323,20 @@ th,td{padding:8px 10px;min-width:60px}
 <tr><td>5~8분</td><td>16.5 ~ 25.5</td><td>0.3s</td><td>매우 단단함 (1.5x 가속)</td></tr>
 <tr><td>8분+</td><td>25.5+</td><td>0.3s</td><td>극한</td></tr>
 </table>
+
+<h3>18-6. 성능 최적화<span class="tag v3">v3.0</span></h3>
+<div class="highlight blue">
+<div class="label">성능 감사 결과</div>
+<ul>
+<li><strong>safeDamage()</strong> 함수 도입 — 오라/회전체/화염벽/빙결/부메랑의 damageEnemy 재귀 호출을 차단하여 스택 오버플로우 방지</li>
+<li><strong>오브젝트 풀 상한</strong>: 적 200 / 투사체 100 / 보석 200 / 파티클 300</li>
+<li><strong>원거리 엔티티 디스폰</strong>: 화면 밖 일정 거리 초과 시 자동 제거</li>
+<li>번개 뇌신의심판 배치 처리 방식으로 변경 (프레임당 처리량 제한)</li>
+<li>Fire 연쇄폭발 1회 제한, ClusterBomb 무한 생성 방지</li>
+<li>spawnElite 슬롯 누수 수정, gameOver 중복 호출 가드</li>
+<li>stageParticles swap-and-pop 방식으로 배열 관리 최적화</li>
+</ul>
+</div>
 </div>
 
 <!-- 19. 개발 히스토리 -->
@@ -1290,13 +1463,45 @@ HP 아래 보유 현황 패널 (도트 게이지). "Lv UP!" 도트 타이틀 + �
 </div>
 </div>
 
+<div class="ver">
+<div class="ver-num">v2.3</div>
+<div class="ver-desc">
+<strong>진화 시스템 버그 수정 + 치트 메뉴</strong><br>
+진화 카드 미노출 수정 (PASSIVES[evoKey] 참조 에러). 가중치 선택 무한루프 방지 (safety counter). 진화 카드 확정 슬롯 배정.
+HIDDEN MENU 시스템 (PAUSED 5회 탭): 무기/패시브 획득, 레벨 조정(+-), 보유 전부 MAX, 무적, 적 전멸.
+레벨업 리롤 1회 기능. 레벨업 카드 카테고리 태그 (무기/보조/패시브/진화).
+</div>
+</div>
+
+<div class="ver">
+<div class="ver-num">v2.4</div>
+<div class="ver-desc">
+<strong>전체 성능 감사 + 안정화</strong><br>
+safeDamage() 함수 도입 — 오라/회전체/화염벽/빙결/부메랑의 damageEnemy 재귀 호출 차단.
+번개 뇌신의심판 배치 처리 방식 변경. Fire 연쇄폭발 차단. ClusterBomb 무한 생성 방지.
+오브젝트 풀 상한 도입 (적200/투사체100/보석200/파티클300). 원거리 엔티티 디스폰.
+spawnElite 슬롯 누수 수정. gameOver 중복 호출 가드. stageParticles swap-and-pop.
+</div>
+</div>
+
+<div class="ver">
+<div class="ver-num">v3.0</div>
+<div class="ver-desc">
+<strong>테라리아풍 비주얼 전면 리디자인 (4단계)</strong><br>
+<em>1단계:</em> 스테이지별 타일 텍스처 (흙/이끼/균열/서리). 구조물 16종 (기본8+스테이지8). 캐릭터 테라리아풍 리디자인 (큰 머리:작은 몸:가는 다리 비율).<br>
+<em>2단계:</em> 적 10종 테라리아 몬스터풍 (좀비/데몬아이/골렘/스켈레톤/폭탄/요정/슬라임/갑옷해골/말벌/임프). 보스 5종 고유 스프라이트 (20x20~22, ps=3).<br>
+<em>3단계:</em> 무기 이펙트 12종 리디자인 (방향 화살/가시링/크리스탈/지그재그볼트/불꽃/얼음결정/곡선칼날/도화선폭탄/호슬래시/룬서클/주먹임팩트/얼굴스프라이트). UI 테라리아 인셋 보더 통일. HP/XP바 그라데이션. 게임오버 해골아트.<br>
+<em>4단계:</em> 전체 화면 테라리아 패널 스타일. 캐릭터/스테이지/레벨업/일시정지/업적/도감 UI 마감. 진화 족보 상세 정보+미리보기 추가.
+</div>
+</div>
+
 </div>
 </div>
 
 <!-- Footer -->
 <div style="text-align:center;padding:40px 0;border-top:1px solid var(--border);margin-top:48px;color:var(--text2);font-size:12px">
 <div style="font-family:'Press Start 2P';font-size:16px;color:var(--red);margin-bottom:12px">NIGHTFALL</div>
-Game Design Document v2.2 · 2026-12-29
+Game Design Document v3.0 · 2026-12-29
 </div>
 
 </div>
