@@ -2219,6 +2219,34 @@ if(ddx*ddx+ddy*ddy<r*r){
 safeDamage(e,p.dmg*player.dmgMult);
 p._hitList.push(e);
 p.pierce--;
+// 폭풍의 화살: 화살 관통 시 2갈래 분열
+if(p.isArrow&&playerEvolutions.includes('stormArrow')&&!p._split){
+const baseAngle=Math.atan2(p.vy,p.vx);
+for(let si=0;si<2;si++){
+const sp=projectiles.get();
+const sa=baseAngle+(si===0?0.4:-0.4);
+Object.assign(sp,{x:p.x,y:p.y,vx:Math.cos(sa)*300,vy:Math.sin(sa)*300,
+r:3,life:1.2,dmg:p.dmg*0.6,pierce:2,color:'#4f8',isArrow:true,_hitList:[e],_split:true});
+}
+spawnParticles(p.x,p.y,4,'#6b4');
+}
+// 죽음의 탄환: 적 처치 시 가장 가까운 적에게 튕김
+if(p.isBullet&&playerEvolutions.includes('deathBullet')&&e.hp<=0&&(!p._bounceCount||p._bounceCount<3)){
+let nearest=null,nearD=90000;
+enemies.forEach(e2=>{
+if(e2===e||!e2.active)return;
+const bd=(e2.x-e.x)**2+(e2.y-e.y)**2;
+if(bd<nearD){nearD=bd;nearest=e2}
+});
+if(nearest){
+const ba=Math.atan2(nearest.y-e.y,nearest.x-e.x);
+const bp=projectiles.get();
+Object.assign(bp,{x:e.x,y:e.y,vx:Math.cos(ba)*500,vy:Math.sin(ba)*500,
+r:3,life:0.8,dmg:p.dmg*0.8,pierce:1,color:'#f44',isBullet:true,
+_hitList:[e],_bounceCount:(p._bounceCount||0)+1});
+spawnParticles(e.x,e.y,4,'#f88');
+}
+}
 if(p.pierce<=0)p.active=false;
 }
 });
@@ -2882,8 +2910,28 @@ if(seg.tickTimer<=0){
 seg.tickTimer=0.3;
 enemies.forEach(e=>{
 const d=Math.sqrt((e.x-seg.x)**2+(e.y-seg.y)**2);
-if(d<seg.width+e.r){safeDamage(e,seg.dmg*player.dmgMult);
-if(isEvolved&&Math.random()<0.2)spawnParticles(e.x,e.y,3,'#f40');}
+if(d<seg.width+e.r){
+const prevHp=e.hp;
+safeDamage(e,seg.dmg*player.dmgMult);
+// Inferno: 적 사망 시 폭발 전파
+if(isEvolved&&e.hp<=0&&prevHp>0){
+spawnParticles(e.x,e.y,12,'#f80');
+spawnParticles(e.x,e.y,8,'#ff0');
+screenShake=3;
+// 주변 적에게 폭발 데미지
+enemies.forEach(e2=>{
+if(e2===e||!e2.active)return;
+const ed=(e2.x-e.x)**2+(e2.y-e.y)**2;
+if(ed<80*80){
+e2.hp-=seg.dmg*0.6*player.dmgMult;
+if(e2.hp<=0){e2.active=false;kills++;
+const g=gems.get();Object.assign(g,{x:e2.x,y:e2.y,xp:e2.xp,r:5,big:false,time:gameTime});
+spawnParticles(e2.x,e2.y,6,'#f40');
+}
+}
+});
+}
+}
 });
 }
 });

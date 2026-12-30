@@ -1798,6 +1798,15 @@ spawnElite 슬롯 누수 수정. gameOver 중복 호출 가드. stageParticles s
 </div>
 </div>
 
+<div class="ver">
+<div class="ver-num" style="color:#fc3">v3.2</div>
+<div class="ver-desc">
+<strong>진화 효과 완성 + 보조무기 버그 수정</strong><br>
+<em>진화 구현 완성:</em> 폭풍의 화살(관통 시 2갈래 분열, 60% 데미지, 재분열 차단), 죽음의 탄환(처치 시 최대 3회 연쇄 튕김, 80% 데미지). 인페르노 메커니즘 변경(단순 2배 → 화염벽 위 적 사망 시 반경 80px 폭발 전파 60% 데미지).<br>
+<em>보조무기 수정:</em> 덫/독웅덩이가 updateWeapons 함수 밖으로 빠져 작동 안 되던 문제 → 함수 스코프 복원. 덫 속박 미작동(slowMult=0이 falsy로 1 반환) → null 체크로 수정. 속박 시각 효과 추가(⛓ 아이콘+주황 테두리). 덫 범위 확대(40~60→60~80). 업적 명칭 신규 캐릭터에 맞게 갱신.
+</div>
+</div>
+
 </div>
 </div>
 
