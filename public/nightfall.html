@@ -319,6 +319,7 @@ font-size:6px;color:#ff0;letter-spacing:1px;
 #codexScreen{position:absolute;top:0;left:0;width:100%;height:100%;
 display:none;flex-direction:column;align-items:center;
 background:rgba(5,5,15,0.95);pointer-events:auto;z-index:20;
+overflow-y:auto;padding:20px 10px;
 overflow-y:auto;padding:20px 10px}
 #codexScreen h2{font-size:16px;color:#ff0;margin-bottom:16px;text-shadow:2px 2px 0 #660;letter-spacing:3px}
 #codexScreen .codex-tabs{display:flex;gap:8px;margin-bottom:16px}
@@ -648,6 +649,22 @@ transition:top 0.4s ease-out;white-space:nowrap;
 <script>
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
 let W,H;
+
+// Pre-generate stars (must be before render)
+const _stars=[];
+(function(){
+const colors=['#fff','#ddf','#ffd','#fdf','#dff'];
+for(let i=0;i<120;i++){
+_stars.push({x:Math.random()*3000,y:Math.random()*2000,
+sz:Math.random()<0.15?2:1,b:0.3+Math.random()*0.7,
+sp:1+Math.random()*3,p:0.05+Math.random()*0.15,
+c:colors[Math.floor(Math.random()*colors.length)]});
+}
+})();
+
+// Preview animation vars (must be before any weapon/UI code)
+var previewCanvases=[];
+var previewAnimId=null;
 function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}
 resize();addEventListener('resize',resize);
 
@@ -3353,8 +3370,6 @@ return '';
 }
 
 // Preview animation for level-up cards
-let previewCanvases=[];
-let previewAnimId=null;
 
 function animatePreviews(){
 const t=performance.now()/1000;
@@ -3966,22 +3981,6 @@ requestAnimationFrame(menuRender);
 // ---- RENDER (optimized: no shadowBlur) ----
 // Background helpers
 function lerpColor(a,b,t){return[Math.floor(a[0]+(b[0]-a[0])*t),Math.floor(a[1]+(b[1]-a[1])*t),Math.floor(a[2]+(b[2]-a[2])*t)]}
-
-// Pre-generate stars
-const _stars=[];
-(function(){
-const colors=['#fff','#ddf','#ffd','#fdf','#dff'];
-for(let i=0;i<120;i++){
-_stars.push({
-x:Math.random()*3000,y:Math.random()*2000,
-sz:Math.random()<0.15?2:1,
-b:0.3+Math.random()*0.7,
-sp:1+Math.random()*3,
-p:0.05+Math.random()*0.15,
-c:colors[Math.floor(Math.random()*colors.length)]
-});
-}
-})();
 
 function render(){
 // Sky gradient (darkens over time)
@@ -5363,7 +5362,7 @@ let html='';
 if(tab==='weapons'){
 const allW={...WEAPONS,...SUB_WEAPONS};
 const wIcons={projectile:'⚔',aura:'◎',orbit:'◈',lightning:'⚡',firewall:'🔥',frost:'❄',boomerang:'🪃',landmine:'💣',
-shieldBash:'🛡',magicCircle:'🔮',flurry:'👊',familiar:'🌀'};
+shieldBash:'🛡',familiar:'🌀',trap:'🪤',poisonPool:'☠️',sword:'🗡',bow:'🏹',gun:'🔫'};
 for(let k in allW){
 const w=allW[k];
 const isSub=!!SUB_WEAPONS[k];
