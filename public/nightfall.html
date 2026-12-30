@@ -662,9 +662,13 @@ c:colors[Math.floor(Math.random()*colors.length)]});
 }
 })();
 
-// Preview animation vars (must be before any weapon/UI code)
+// Early init vars (must be before any weapon/UI/render code to avoid TDZ)
 var previewCanvases=[];
 var previewAnimId=null;
+var domCodex=null;
+var domCodexContent=null;
+var codexTab='weapons';
+var rerollUsed=false;
 function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}
 resize();addEventListener('resize',resize);
 
@@ -3234,7 +3238,6 @@ e.poisonTimer=pp.dotDur;e.poisonDmg=pp.dmg*0.3;
 });
 }
 }
-}
 
 // Update poison DoT on enemies
 enemies.forEach(e=>{
@@ -3248,6 +3251,7 @@ safeDamage(e,e.poisonDmg*player.dmgMult);
 }
 });
 processDeferredEffects();
+}
 
 function levelUp(){
 player.level++;
@@ -3670,8 +3674,6 @@ function stopPreviewAnim(){
 if(previewAnimId){cancelAnimationFrame(previewAnimId);previewAnimId=null}
 previewCanvases=[];
 }
-
-let rerollUsed=false;
 
 function rerollChoices(){
 if(rerollUsed)return;
@@ -5337,9 +5339,8 @@ ctx.fillStyle='rgba(255,255,255,0.4)';ctx.fill();
 
 // Menu render
 // Codex
-const domCodex=document.getElementById('codexScreen');
-const domCodexContent=document.getElementById('codexContent');
-let codexTab='weapons';
+domCodex=document.getElementById('codexScreen');
+domCodexContent=document.getElementById('codexContent');
 
 function showCodex(){
 document.getElementById('pauseScreen').style.display='none';
