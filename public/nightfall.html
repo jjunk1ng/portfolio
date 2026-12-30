@@ -2233,7 +2233,7 @@ if(farDx*farDx+farDy*farDy>2000*2000&&!e.isBoss){e.active=false;return}
 if(e.isBoss&&e.patternState==='charging')return;
 // Slow effect
 if(e.slowTimer>0){e.slowTimer-=dt;if(e.slowTimer<=0)e.slowMult=1;}
-const spdMult=e.slowMult||1;
+const spdMult=e.slowMult!=null?e.slowMult:1;
 // Exploder fuse
 if(e.type==='exploder'&&e.fuseTimer>0){
 e.fuseTimer-=dt;
@@ -3164,7 +3164,6 @@ Object.assign(p,{x:fx,y:fy,vx:Math.cos(da)*280,vy:Math.sin(da)*280,r:3,life:1,dm
 }
 }
 }
-}
 
 // Trap — places trap, enemies stepping on it get rooted
 if(SUB_WEAPONS.trap.level>0){
@@ -3174,7 +3173,7 @@ const lv=SUB_WEAPONS.trap.level;
 const cd=5;
 const dur=[0,4,5,5,6,6][lv];
 const hold=[0,1.5,2,2,2.5,3.5][lv];
-const range=[0,40,40,50,50,60][lv];
+const range=[0,60,60,70,70,80][lv];
 const max=[0,1,1,2,2,3][lv];
 weaponTimers.trap=cd;
 if(traps.length<max){
@@ -3198,8 +3197,19 @@ e.slowTimer=tr.hold;e.slowMult=0;
 });
 if(triggered){
 tr.triggered=true;
-spawnParticles(tr.x,tr.y,6,'#a86');
-playSound(300,0.1,0.08);
+// Re-apply root to all enemies in range (ensure it sticks)
+enemies.forEach(e2=>{
+const d3=(e2.x-tr.x)**2+(e2.y-tr.y)**2;
+if(d3<(tr.range+e2.r)*(tr.range+e2.r)){
+e2.slowTimer=Math.max(e2.slowTimer,tr.hold);e2.slowMult=0;
+}
+});
+spawnParticles(tr.x,tr.y,10,'#a86');
+spawnParticles(tr.x,tr.y,6,'#ff0');
+playSound(300,0.15,0.1,'sawtooth');
+screenShake=4;
+const ft=floatingTexts.get();
+Object.assign(ft,{x:tr.x,y:tr.y-20,text:'속박!',life:1,color:'#fa4',big:true});
 }
 }
 }
@@ -3252,6 +3262,7 @@ safeDamage(e,e.poisonDmg*player.dmgMult);
 });
 processDeferredEffects();
 }
+}
 
 function levelUp(){
 player.level++;
@@ -3299,7 +3310,7 @@ const dmg=[0,10,14,16,20,25],count=[0,1,1,2,2,3],rate=[0,1.2,1.2,1.2,1.5,1.8];
 return{dmg:dmg[lv],count:count[lv],rate:rate[lv]};
 }
 if(key==='trap'){
-const dur=[0,4,5,5,6,6],hold=[0,1.5,2,2,2.5,3.5],range=[0,40,40,50,50,60],max=[0,1,1,2,2,3];
+const dur=[0,4,5,5,6,6],hold=[0,1.5,2,2,2.5,3.5],range=[0,60,60,70,70,80],max=[0,1,1,2,2,3];
 return{dur:dur[lv],hold:hold[lv],range:range[lv],max:max[lv]};
 }
 if(key==='poisonPool'){
@@ -4810,6 +4821,13 @@ if(e.shieldUp){
 ctx.strokeStyle='#8cf';ctx.lineWidth=2;ctx.globalAlpha=0.6+Math.sin(gameTime*4)*0.2;
 ctx.beginPath();ctx.arc(e.x,e.y+bob,e.r+4,0,Math.PI*2);ctx.stroke();
 ctx.globalAlpha=1;
+}
+// Root/slow indicator
+if(e.slowMult===0&&e.slowTimer>0){
+ctx.strokeStyle='#fa4';ctx.lineWidth=2;
+ctx.beginPath();ctx.arc(e.x,e.y+bob,e.r+6,0,Math.PI*2);ctx.stroke();
+ctx.fillStyle='#fa4';ctx.font='bold 8px "Press Start 2P"';ctx.textAlign='center';
+ctx.fillText('⛓',e.x,e.y+bob-e.r-4);
 }
 // Elite crown
 if(e.isElite){
