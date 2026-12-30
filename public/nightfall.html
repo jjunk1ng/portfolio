@@ -112,7 +112,7 @@ font-family:'Press Start 2P',sans-serif;transition:all 0.08s;
 
 /* === LEVEL UP (Terraria-style) === */
 @keyframes lvupSparkle{0%,100%{opacity:0;transform:scale(0.5)}50%{opacity:1;transform:scale(1.2)}}
-#levelUpScreen{background:rgba(10,10,26,0.88);display:none}
+#levelUpScreen{background:rgba(10,10,26,0.88);display:none;z-index:15}
 #levelUpScreen .lvup-title{
 font-size:28px;color:#ff0;margin-bottom:20px;
 text-shadow:3px 3px 0 #660,4px 4px 0 #330,0 0 20px rgba(255,255,0,0.4);
@@ -514,19 +514,31 @@ transition:top 0.4s ease-out;white-space:nowrap;
 #achievementScreen .ach-item .ach-desc{font-size:8px}
 #achievementScreen .ach-item .ach-name{font-size:10px}
 #pauseScreen button{width:70vw;max-width:260px;padding:16px 0;font-size:11px}
-#hud .row{font-size:10px}
-#buildPanel .build-item{font-size:9px;padding:4px 8px}
-#buildPanel .build-item .bi-name{font-size:9px}
-#buildPanel .build-item .bi-dot{width:5px;height:5px}
-#buildPanel .build-label{font-size:8px}
+/* HUD 모바일: 세로 배치, 간격 확보 */
+#hud{padding:6px 10px}
+#hud .row{font-size:9px;flex-direction:column;align-items:flex-start;gap:4px}
+#hud .row>div:last-child{align-self:flex-start}
+#hpBar{width:120px;height:8px}
+#xpBar{margin-top:4px;height:5px}
+/* 빌드패널 모바일 */
+#buildPanel{top:68px;right:8px;max-width:55vw}
+#buildPanel .build-item{font-size:7px;padding:3px 5px}
+#buildPanel .build-item .bi-name{font-size:7px}
+#buildPanel .build-item .bi-icon{font-size:9px}
+#buildPanel .build-item .bi-dot{width:4px;height:4px}
+#buildPanel .build-label{font-size:6px}
+/* 게임오버 */
 #gameOverScreen h1{font-size:18px}
 #gameOverScreen .stats{font-size:11px}
 #gameOverScreen button{padding:16px 36px;font-size:11px}
+/* 레벨업 */
 #levelUpScreen .reroll-btn{font-size:9px;padding:10px 20px}
 #levelUpScreen .choice .cat-tag{font-size:8px}
-#hud .hud-info{font-size:10px;padding:4px 10px}
-#bossBar{max-width:85%}
-#bossBar .name{font-size:9px}
+#hud .hud-info{font-size:9px;padding:3px 6px}
+/* 보스바 */
+#bossBar{top:56px;max-width:85%}
+#bossBar .name{font-size:8px}
+/* 치트메뉴 */
 #cheatMenu .cheat-popup{max-width:92vw;padding:20px 16px}
 #cheatMenu .cheat-name{font-size:11px}
 #cheatMenu .cheat-desc{font-size:8px}
@@ -748,8 +760,12 @@ drawStars();
 // Audio
 let audioCtx;
 function initAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)()}
+let _soundsThisFrame=0;
+const MAX_SOUNDS_PER_FRAME=8;
 function playSound(freq,dur,vol=0.15,type='square'){
 if(!audioCtx)return;
+if(_soundsThisFrame>=MAX_SOUNDS_PER_FRAME)return;
+_soundsThisFrame++;
 const o=audioCtx.createOscillator(),g=audioCtx.createGain();
 o.type=type;o.frequency.value=freq;
 g.gain.setValueAtTime(vol,audioCtx.currentTime);
@@ -766,6 +782,10 @@ let lightningBolts=[];
 let shieldBashVisuals=[];
 let flurryVisuals=[];
 let mineExplosions=[];
+let swordSwings=[];
+let traps=[];
+let poisonPools=[];
+let playerAtkAnim=0; // attack animation timer (counts down from 0.25)
 let eliteTimer=0;
 let structures=[];
 let keys={},gameTime,kills,spawnTimer,difficulty,itemSpawnTimer;
@@ -836,7 +856,7 @@ cv.addEventListener('touchcancel',endTouch);
 // Mobile pause button
 const pb=document.createElement('button');pb.id='mobilePause';
 pb.textContent='일시정지';
-pb.style.cssText='position:absolute;top:52px;left:12px;z-index:100;background:#111;color:#fff;border:2px solid #444;font-family:"Press Start 2P",monospace;font-size:9px;padding:8px 12px;display:none;cursor:pointer;box-shadow:2px 2px 0 #000;';
+pb.style.cssText='position:absolute;top:58px;left:10px;z-index:5;background:#111;color:#fff;border:2px solid #444;font-family:"Press Start 2P",monospace;font-size:8px;padding:6px 10px;display:none;cursor:pointer;box-shadow:2px 2px 0 #000;';
 pb.onclick=()=>{if(state==='playing')pauseGame();else if(state==='paused')resumeGame();};
 document.body.appendChild(pb);
 }
@@ -861,7 +881,13 @@ upgDesc:['데미지+6, 범위+10','데미지+4, 둔화40%','데미지+6, 범위+
 boomerang:{name:'부메랑',desc:'발사 후 돌아오며 관통',color:'#fa4',dmg:18,cooldown:1.8,level:0,maxLv:5,
 upgDesc:['데미지+6, 사거리+20','데미지+4, 2개 발사','데미지+6, 사거리+40','데미지+8, 3개 발사, 사거리+40']},
 landmine:{name:'지뢰',desc:'주기적으로 지뢰 설치, 적 접근 시 폭발',color:'#f44',dmg:40,cooldown:3,level:0,maxLv:5,
-upgDesc:['데미지+15, 최대+1','데미지+10, 폭발+10, 최대+1','데미지+15, 최대+1','데미지+20, 폭발+20, 최대+2']}
+upgDesc:['데미지+15, 최대+1','데미지+10, 폭발+10, 최대+1','데미지+15, 최대+1','데미지+20, 폭발+20, 최대+2']},
+sword:{name:'검술',desc:'전방에 검을 휘둘러 적을 베기',color:'#aaf',dmg:20,cooldown:0.8,level:0,maxLv:5,
+upgDesc:['데미지+5, 범위+10','데미지+5, 쿨다운-0.2s','넉백 추가, 범위+10','데미지+8','360도 회전참, 범위+10']},
+bow:{name:'활',desc:'묵직한 한 발로 적을 꿰뚫는 명사수',color:'#6b4',dmg:30,cooldown:0.8,level:0,maxLv:5,
+upgDesc:['데미지+8, 관통+1','쿨다운-0.1s','데미지+10, 2발 연사','쿨다운-0.1s','3발 부채꼴, 데미지+15']},
+gun:{name:'총',desc:'빠른 연사로 적을 제압하는 화기',color:'#f55',dmg:10,cooldown:0.4,level:0,maxLv:5,
+upgDesc:['데미지+3','데미지+3, 관통+1','쿨다운-0.05s, 데미지+4','2발 동시','데미지+5, 3발 산탄']}
 };
 const PASSIVES={
 speed:{name:'이동 속도',desc:'이동 속도 +20%',level:0,maxLv:5},
@@ -871,9 +897,9 @@ damage:{name:'공격력',desc:'전체 데미지 +20%',level:0,maxLv:5},
 };
 
 const EVOLUTIONS={
-laserBeam:{name:'관통 레이저',desc:'무한 관통 직선 레이저',
-detail:'투사체가 적을 무한으로 관통하는 고속 레이저로 변환. 속도 2배, 데미지 1.5배, 관통 99회. 직선상의 모든 적을 관통하며 붉은 레이저 빔으로 표시.',
-requires:{weapon:'projectile',passive:'damage'},color:'#f00'},
+holyBlade:{name:'성검',desc:'검기가 투사체로 날아감',
+detail:'검을 휘두를 때 검기가 투사체 형태로 발사됩니다. 슬래시 범위 데미지 + 검기 원거리 데미지 동시 적용. 근접과 원거리를 모두 커버하는 최강의 무기.',
+requires:{weapon:'sword',passive:'damage'},color:'#aaf'},
 lifeStorm:{name:'생명의 폭풍',desc:'오라 데미지의 10%를 HP로 회복',
 detail:'오라가 적에게 가한 총 데미지의 10%만큼 플레이어 HP를 회복. 범위 내 적이 많을수록 회복량 증가. 오라 색상이 초록→에메랄드로 변화.',
 requires:{weapon:'aura',passive:'maxHp'},color:'#0f4'},
@@ -895,6 +921,12 @@ requires:{weapon:'boomerang',passive:'atkSpeed'},color:'#ff8'},
 clusterBomb:{name:'확산 폭탄',desc:'지뢰 폭발 시 미니 지뢰 4개 생성',
 detail:'지뢰 폭발 시 4방향으로 미니 지뢰 생성 (50% 데미지, 60% 범위). 미니 지뢰는 8초 수명, 재분열하지 않음. 폭발 연쇄로 광역 제압.',
 requires:{weapon:'landmine',passive:'speed'},color:'#f88'},
+stormArrow:{name:'폭풍의 화살',desc:'화살이 관통 후 분열',
+detail:'화살이 적 관통 시 2갈래로 분열하여 추가 타격. 관통 무한, 분열 화살도 관통. Lv5 부채꼴과 결합 시 화살 폭풍.',
+requires:{weapon:'bow',passive:'atkSpeed'},color:'#4f8'},
+deathBullet:{name:'죽음의 탄환',desc:'탄환이 적 처치 시 가장 가까운 적에게 튕김',
+detail:'처치한 적 주변 가장 가까운 적에게 자동으로 탄환이 튕김. 최대 3회 연쇄. 연쇄 데미지 80% 유지. 빠른 연사와 결합 시 연쇄 처형.',
+requires:{weapon:'gun',passive:'damage'},color:'#f44'},
 };
 let playerEvolutions=[];
 let discoveredEvolutions=JSON.parse(localStorage.getItem('nightfallEvo')||'[]');
@@ -902,35 +934,35 @@ let discoveredEvolutions=JSON.parse(localStorage.getItem('nightfallEvo')||'[]');
 const SUB_WEAPONS={
 shieldBash:{name:'방패 충격',desc:'주기적으로 근거리 적 넉백+데미지',color:'#fff',level:0,maxLv:5,cooldown:1.5,
 upgDesc:['데미지 +6, 범위 +10','데미지 +7, 범위 +10','넉백 강화, 범위 +10','데미지 +10, 범위 +10']},
-magicCircle:{name:'마법진',desc:'발 아래 지속 데미지 마법진 설치',color:'#c6f',level:0,maxLv:5,cooldown:3,
-upgDesc:['데미지 +4, 범위 +10','동시 2개, 데미지 +3','범위 +10, 데미지 +3','동시 3개, 데미지 +4, 둔화']},
-flurry:{name:'연타',desc:'가까운 적에게 빠른 연속 타격',color:'#fa4',level:0,maxLv:5,cooldown:0,
-upgDesc:['데미지 +2, 연타속도 증가','데미지 +2, 범위 +10, 연타속도 증가','데미지 +3, 연타속도 증가','데미지 +3, 범위 +10, 연쇄 공격']},
 familiar:{name:'소환수',desc:'주변을 도는 정령이 적을 공격',color:'#4f8',level:0,maxLv:5,cooldown:0,
 upgDesc:['데미지 +4','소환수 +1, 데미지 +2','데미지 +4, 공격속도 증가','소환수 +1, 데미지 +5, 공격속도 증가']},
+trap:{name:'덫',desc:'바닥에 덫 설치, 밟은 적의 발을 묶음',color:'#a86',level:0,maxLv:5,cooldown:5,
+upgDesc:['지속 +1s, 속박 +0.5s','덫 2개, 범위 +10','지속 +1s, 속박 +0.5s','덫 3개, 범위 +10, 속박 +1s']},
+poisonPool:{name:'독웅덩이',desc:'독 장판 설치, 밟은 적에게 도트 데미지',color:'#8a4',level:0,maxLv:5,cooldown:4,
+upgDesc:['데미지 +3, 지속 +1s','장판 2개, 범위 +10','데미지 +4, 도트 +1s','장판 3개, 범위 +15, 데미지 +5']},
 };
 
 const CHARACTERS=[
-{id:'knight',name:'기사',icon:'🛡️',color:'#4af',
-weapon:'projectile',weaponName:'투사체',subWeapon:'shieldBash',
+{id:'knight',name:'블레이드',icon:'⚔️',color:'#8bf',
+weapon:'sword',weaponName:'검술',subWeapon:'shieldBash',
 passive:'방어력 +25%',passiveKey:'defense',passiveVal:0.25,
-desc:'균형 잡힌 능력치의 입문용 캐릭터. 받는 데미지가 감소합니다.',
+desc:'장검과 갑옷으로 무장한 근접 전사. 받는 데미지가 감소합니다.',
 stats:{hp:120,speed:200}},
-{id:'mage',name:'마법사',icon:'🔮',color:'#c6f',
-weapon:'lightning',weaponName:'번개',subWeapon:'magicCircle',
+{id:'mage',name:'레인저',icon:'🏹',color:'#6b4',
+weapon:'bow',weaponName:'활',subWeapon:'familiar',
 passive:'경험치 +15%',passiveKey:'xpBonus',passiveVal:0.15,
-desc:'빠른 성장으로 후반에 강해지는 캐릭터. 경험치를 더 많이 획득합니다.',
-stats:{hp:80,speed:210}},
-{id:'monk',name:'수도승',icon:'👊',color:'#fa4',
-weapon:'aura',weaponName:'오라',subWeapon:'flurry',
+desc:'활로 먼 거리의 적을 정확히 꿰뚫는 명사수. 경험치를 더 많이 획득합니다.',
+stats:{hp:90,speed:220}},
+{id:'monk',name:'리퍼',icon:'🔫',color:'#f55',
+weapon:'gun',weaponName:'총',subWeapon:'trap',
 passive:'이동속도 +20%',passiveKey:'speedBonus',passiveVal:0.2,
-desc:'근접 전투와 회피에 특화된 캐릭터. 기본 이동속도가 빠릅니다.',
-stats:{hp:90,speed:240}},
-{id:'summoner',name:'소환사',icon:'🌀',color:'#4f8',
-weapon:'orbit',weaponName:'회전체',subWeapon:'familiar',
+desc:'빠른 이동과 화력으로 적을 쓸어버리는 사냥꾼. 이동속도가 빠릅니다.',
+stats:{hp:85,speed:240}},
+{id:'summoner',name:'소서러',icon:'🔮',color:'#c6f',
+weapon:'lightning',weaponName:'번개',subWeapon:'poisonPool',
 passive:'자석 범위 2배',passiveKey:'magnetRange',passiveVal:2,
-desc:'넓은 범위의 견제와 수집에 특화된 캐릭터. 보석을 더 멀리서 끌어당깁니다.',
-stats:{hp:90,speed:200}},
+desc:'번개와 소환술을 다루는 마법사. 보석을 더 멀리서 끌어당깁니다.',
+stats:{hp:80,speed:200}},
 ];
 let selectedChar=null;
 let selectedStage=null;
@@ -1006,183 +1038,183 @@ function loadUnlocks(){try{return JSON.parse(localStorage.getItem('nightfall_unl
 function saveUnlocks(u){try{localStorage.setItem('nightfall_unlocks',JSON.stringify(u));}catch(e){}}
 
 // Pixel art sprite data (16x20 high-detail) — {idle, walk} frames
-// Terraria-style sprites: big head (helmet), body (armor), thin legs (boots)
+// Character sprites based on reference art — 24 wide
 const SPRITES={
 knight:{idle:[
-// Iron helmet + plate armor + greaves + shield
-'....000000......',
-'...0HHgHHH0.....',
-'...0HHHHHHH0....',
-'...0HgggggH0....',
-'...0HEEEEEH0....',
-'...00E00E000....',
-'....0FFFF0......',
-'....00000.S0....',
-'...0CCCCCC0SS...',
-'..0CCCCCCCC0SS..',
-'..0CC0CC0CC0SS..',
-'..0CCCCCCCC0.S..',
-'..0CCCCCCCC0....',
-'...0CC00CC0.....',
-'...0BB00BB0.....',
-'...0BB00BB0.....',
-'...0B0..0B0.....',
-'..00B0..0B00....',
-'..000....000....',
-'..00......00....',
+// Blade: gold horned helmet, long blonde hair, dark armor, blue gem, sword right
+'......g..g..............',
+'.....0gHHg0.............',
+'....0HHHHHH0............',
+'....0HHbbHH0............',
+'....0HYYHYH0............',
+'....0HEEEH0.............',
+'.....0F00F0.............',
+'....0YFFFFF0............',
+'...00CCCCCC00...........',
+'..S0CCCCCCCC0S.00.......',
+'..S0CC0bCC0CC0S0S0......',
+'..00CCCCCCCC00.0S0......',
+'....0CCCCCCCC0.0S0......',
+'.....0CCCCCC0..0S0......',
+'......0CCCC0...000......',
+'......0BB00BB0..........',
+'......0BB00BB0..........',
+'.....0BB0..0BB0.........',
+'.....0B0....0B0.........',
+'....0BB0....0BB0........',
 ],walk:[
-'....000000......',
-'...0HHgHHH0.....',
-'...0HHHHHHH0....',
-'...0HgggggH0....',
-'...0HEEEEEH0....',
-'...00E00E000....',
-'....0FFFF0......',
-'....00000.S0....',
-'...0CCCCCC0SS...',
-'..0CCCCCCCC0SS..',
-'..0CC0CC0CC0SS..',
-'..0CCCCCCCC0.S..',
-'..0CCCCCCCC0....',
-'...0CC00CC0.....',
-'...00B00BB0.....',
-'..0BB0..0BB0....',
-'..0B0....0B0....',
-'.0B0......0B0...',
-'.000......000...',
-'00..........00..',
+'......g..g..............',
+'.....0gHHg0.............',
+'....0HHHHHH0............',
+'....0HHbbHH0............',
+'....0HYYHYH0............',
+'....0HEEEH0.............',
+'.....0F00F0.............',
+'....0YFFFFF0............',
+'...00CCCCCC00...........',
+'..S0CCCCCCCC0S.00.......',
+'..S0CC0bCC0CC0S0S0......',
+'..00CCCCCCCC00.0S0......',
+'....0CCCCCCCC0.0S0......',
+'.....0CCCCCC0..000......',
+'.....00B00BB0...........',
+'....0BB0..0BB0..........',
+'...0BB0....0B0..........',
+'...0B0......0B0.........',
+'..0B0........0B0........',
+'..000........000........',
 ]},
 mage:{idle:[
-// Wizard hat + robe + staff with orb
-'.......M........',
-'......MMM.......',
-'.....MMMMM......',
-'....MMMMMMM.....',
-'...0MM*MMMM0....',
-'...0PPPPPP0.....',
-'...0PPEEP0......',
-'...0PP00PP0.....',
-'....0PPPP0.W....',
-'...0VVVVVV0W....',
-'..0VVVVVVVV0W...',
-'..0VV0VV0VV0*...',
-'..0VVVVVVVV0....',
-'.0VVVVVVVVVV0...',
-'.0VV0VVVV0VV0...',
-'..0VVVVVVVV0....',
-'...00VVVV00.....',
-'...0VV00VV0.....',
-'...00V..V00.....',
-'..00......00....',
+// Ranger: brown hat, blonde hair, green cape, leather vest, quiver+bow on back
+'.......0000.............',
+'......0AAAA0............',
+'....000AAAA000..........',
+'...0000AAAA0000.........',
+'......0YYYY0............',
+'......0FEEEF0...........',
+'.......0F00F0...........',
+'.G...00AAAA00...GG......',
+'.GG.0AAAAAAAA0.G0G.....',
+'.GG.0AA00A00A0.G.0G....',
+'.G0.0AAAAAAAA0.G..0....',
+'....0KKKKKKKKK0G.0G....',
+'.....0KKKKKKK0.G0G.....',
+'......0KKKKK0..GG......',
+'......0KK00KK0..........',
+'......0KK00KK0..........',
+'.....0KK0..0KK0.........',
+'.....0K0....0K0.........',
+'....0KK0....0KK0........',
+'....000......000........',
 ],walk:[
-'.......M........',
-'......MMM.......',
-'.....MMMMM......',
-'....MMMMMMM.....',
-'...0MM*MMMM0....',
-'...0PPPPPP0.....',
-'...0PPEEP0......',
-'...0PP00PP0.....',
-'....0PPPP0.W....',
-'...0VVVVVV0W....',
-'..0VVVVVVVV0W...',
-'..0VV0VV0VV0*...',
-'..0VVVVVVVV0....',
-'.0VVVVVVVVVV0...',
-'.0VV0VVVV0VV0...',
-'..0VVVVVVVV0....',
-'...00VV00VV0....',
-'..0VV0...0V0....',
-'..00V.....00....',
-'.00.........0...',
+'.......0000.............',
+'......0AAAA0............',
+'....000AAAA000..........',
+'...0000AAAA0000.........',
+'......0YYYY0............',
+'......0FEEEF0...........',
+'.......0F00F0...........',
+'.G...00AAAA00...GG......',
+'.GG.0AAAAAAAA0.G0G.....',
+'.GG.0AA00A00A0.G.0G....',
+'.G0.0AAAAAAAA0.G..0....',
+'....0KKKKKKKKK0G.0G....',
+'.....0KKKKKKK0.G0G.....',
+'......0KKKKK0..GG......',
+'.....00K00KKK0..........',
+'....0KK0...0KK0.........',
+'...0KK0.....0K0.........',
+'...0K0.......0K0........',
+'..0K0.........000.......',
+'..000..........00.......',
 ]},
 monk:{idle:[
-// Headband + gi top + wrapped fists + wide stance
-'....000000......',
-'...0OOOOOO0.....',
-'..RR0OOOO0RR....',
-'..RR0OOOO0RR....',
-'...0OOEEO0......',
-'...0OO00OO0.....',
-'....00FF000.....',
-'..F.0AAAA0.F....',
-'.FF0AAAAAA0FF...',
-'.F00A0AA0A00F...',
-'..0AAAAAAAA0....',
-'..0AAAAAAA0.....',
-'...0AAAAAA0.....',
-'...0AAA0AA0.....',
-'...0AA0.0AA0....',
-'..0AA0..0AA0....',
-'..0A0....0A0....',
-'.0A00....00A0...',
-'.000......000...',
-'00..........00..',
+// Reaper: wide-brim dark hat, long dark coat, red scarf/bandana, pistol right
+'.......00000............',
+'....000OOOOO000.........',
+'...00000OOO00000........',
+'......0OOOOO0...........',
+'......0FEEEF0...........',
+'.......0F00F0...........',
+'......0UUUFFF0..........',
+'....00RRRRRR00..........',
+'...0RRRRRRRRRR0.........',
+'...0RR00RR00RR0.TT......',
+'...0RRRRRRRRRR0T00T.....',
+'...0RRRRRRRRRRR0TT......',
+'....0RRRRRRRRRR0........',
+'.....0RRRRRRRR0.........',
+'......0RRRRRR0..........',
+'......0RR00RR0..........',
+'.....0RR0..0RR0.........',
+'.....0R0....0R0.........',
+'....0RR0....0RR0........',
+'....000......000........',
 ],walk:[
-'....000000......',
-'...0OOOOOO0.....',
-'..RR0OOOO0RR....',
-'..RR0OOOO0RR....',
-'...0OOEEO0......',
-'...0OO00OO0.....',
-'....00FF000.....',
-'..F.0AAAA0.F....',
-'.FF0AAAAAA0FF...',
-'.F00A0AA0A00F...',
-'..0AAAAAAAA0....',
-'..0AAAAAAA0.....',
-'...0AAAAAA0.....',
-'..0AA0..0AA0....',
-'.0AA0....0AA0...',
-'.0A0......0A0...',
-'0A0........0A0..',
-'000........000..',
-'00..........00..',
-'................',
+'.......00000............',
+'....000OOOOO000.........',
+'...00000OOO00000........',
+'......0OOOOO0...........',
+'......0FEEEF0...........',
+'.......0F00F0...........',
+'......0UUUFFF0..........',
+'....00RRRRRR00..........',
+'...0RRRRRRRRRR0.........',
+'...0RR00RR00RR0.TT......',
+'...0RRRRRRRRRR0T00T.....',
+'...0RRRRRRRRRRR0TT......',
+'....0RRRRRRRRRR0........',
+'.....0RRRRRRRR0.........',
+'.....00R00RRRR0.........',
+'....0RR0...0RR0.........',
+'...0RR0.....0R0.........',
+'...0R0.......0R0........',
+'..0R0.........000.......',
+'..000..........00.......',
 ]},
 summoner:{idle:[
-// Deep hood + flowing cloak + floating orbs
-'.J...000000...J.',
-'....0DDDDDD0....',
-'...0DDDDDDDD0...',
-'...0DD0DD0DD0...',
-'...0DDEEEDD0....',
-'...0DD00DDD0....',
-'....0DDDD0......',
-'...00DDDD00.....',
-'..0SSSSSSSS0....',
-'..0SS0SS0SS0....',
-'.0SSSSSSSSSS0...',
-'.0SSS0SS0SSS0...',
-'.0SSSSSSSSSS0...',
-'.0SSSSSSSSSS0...',
-'..0SSSSSSSS0....',
-'...00SSSS00.....',
-'...0SS00SS0.....',
-'...00S..S00.....',
-'..J.00..00.J....',
-'.J...00.00...J..',
+// Sorcerer: big dark blue hood, beard, brown staff left, dark blue robe
+'........000.............',
+'.......0PPP0............',
+'......0PPPPP0...........',
+'.....0PPPPPPP0..........',
+'....0PPPPPPPP0..........',
+'....0PP0FF0PP0..........',
+'....0PPFEEPP0...........',
+'....0PPF00FP0...........',
+'.W...0FFFFFF0...........',
+'.W..00PPPPPP00..........',
+'.W.0PPPPPPPPPP0.........',
+'.*..0PP00PP00PP0........',
+'.W..0PPPPPPPPPP0........',
+'.W.0PPPPPPPPPPPP0.......',
+'.W..0PP00PPPP0PP0.......',
+'.....0PPPPPPPP0.........',
+'......0PP00PP0..........',
+'......0PP00PP0..........',
+'.....0PP0..0PP0.........',
+'.....000....000.........',
 ],walk:[
-'.J...000000...J.',
-'....0DDDDDD0....',
-'...0DDDDDDDD0...',
-'...0DD0DD0DD0...',
-'...0DDEEEDD0....',
-'...0DD00DDD0....',
-'....0DDDD0......',
-'...00DDDD00.....',
-'..0SSSSSSSS0....',
-'..0SS0SS0SS0....',
-'.0SSSSSSSSSS0...',
-'.0SSS0SS0SSS0...',
-'.0SSSSSSSSSS0...',
-'.0SSSSSSSSSS0...',
-'..0SSSSSSSS0....',
-'...00SS00SS0....',
-'..0SS0...0S0....',
-'..00S.....00....',
-'.J.00.....00.J..',
-'.J..00...00..J..',
+'........000.............',
+'.......0PPP0............',
+'......0PPPPP0...........',
+'.....0PPPPPPP0..........',
+'....0PPPPPPPP0..........',
+'....0PP0FF0PP0..........',
+'....0PPFEEPP0...........',
+'....0PPF00FP0...........',
+'.W...0FFFFFF0...........',
+'.W..00PPPPPP00..........',
+'.W.0PPPPPPPPPP0.........',
+'.*..0PP00PP00PP0........',
+'.W..0PPPPPPPPPP0........',
+'.W.0PPPPPPPPPPPP0.......',
+'.W..0PP00PPPP0PP0.......',
+'.....0PPPPPPPP0.........',
+'.....00P00PPP0..........',
+'....0PP0...0P0..........',
+'....00P.....00..........',
+'...00.........00........',
 ]},
 };
 
@@ -1497,19 +1529,19 @@ vampireLord:[
 };
 const SPRITE_COLORS={
 '0':'#111','E':'#fff','F':'#dba','.':null,
-// knight
-'H':'#4af','C':'#38e','B':'#2a7','g':'#8cf','S':'#aaa','Y':'#f44',
-// mage
-'P':'#c6f','V':'#a4d','M':'#93e','W':'#a86','*':'#ff0',
-// monk
-'O':'#fa4','A':'#d82','R':'#f44',
-// summoner
-'D':'#4f8','J':'#8ff',
+// Blade — gold helmet, dark armor, blue gem
+'H':'#da6','C':'#334','B':'#223','g':'#fb4','S':'#aaa','b':'#4af','Y':'#ec8',
+// Ranger — brown hat, green cape, leather
+'D':'#684','A':'#753','L':'#a86','G':'#5a3','K':'#463',
+// Reaper — dark coat, red accents, wide hat
+'O':'#333','R':'#522','T':'#644','U':'#f44',
+// Sorcerer — dark blue hood/robe, brown staff
+'P':'#436','V':'#325','M':'#223','W':'#864','*':'#8af','J':'#6af','N':'#546',
 };
 
 function drawSprite(canvas,charId,scale=4){
 const data=SPRITES[charId].idle;
-const sw=16,sh=data.length;
+const sw=data[0].length,sh=data.length;
 canvas.width=sw*scale;canvas.height=sh*scale;
 canvas.style.width=sw*scale+'px';canvas.style.height=sh*scale+'px';
 const c=canvas.getContext('2d');
@@ -1770,7 +1802,7 @@ const spMult=selectedStage.playerSpeedMult||1;
 player={x:0,y:0,hp:c.stats.hp,maxHp:c.stats.hp,speed:c.stats.speed*spMult,
 level:1,xp:0,xpNext:10,invTime:0,dmgMult:1,atkMult:1,
 color:c.color,charId:c.id,
-facing:1,walking:false,walkTimer:0};
+facing:1,facingAngle:0,walking:false,walkTimer:0};
 enemies=createPool(200);projectiles=createPool(100);gems=createPool(200);particles=createPool(300);floatingTexts=createPool(50);mapItems=createPool(20);magicCircles=createPool(10);
 fireTrail=createPool(150);boomerangs=createPool(20);mines=createPool(50);enemyProjectiles=createPool(50);
 eliteTimer=0;playerEvolutions=[];player._lastTrailX=0;player._lastTrailY=0;
@@ -1786,7 +1818,8 @@ playerWeapons=[c.weapon];
 WEAPONS[c.weapon].level=1;
 playerPassives=[];
 playerSubWeapons=[];
-weaponTimers={projectile:0,aura:0,orbit:0,lightning:0,shieldBash:0,magicCircle:0,flurry:0,familiar:0,firewall:0,frost:0,boomerang:0,landmine:0};
+weaponTimers={projectile:0,aura:0,orbit:0,lightning:0,shieldBash:0,magicCircle:0,flurry:0,familiar:0,firewall:0,frost:0,boomerang:0,landmine:0,sword:0,bow:0,gun:0,trap:0,poisonPool:0};
+swordSwings=[];traps=[];poisonPools=[];
 // Secret cheat access
 let secretTapCount=0,secretTapTimer=0;
 try{
@@ -1946,7 +1979,11 @@ const diff=(PASSIVES[key].level-oldLv)*30;
 player.maxHp+=diff;player.hp=Math.max(1,player.hp+diff);
 }
 }
+const scrollEl=document.querySelector('#cheatPopup .cheat-scroll');
+const scrollPos=scrollEl?scrollEl.scrollTop:0;
 renderAdjustScreen();
+const newScroll=document.querySelector('#cheatPopup .cheat-scroll');
+if(newScroll)newScroll.scrollTop=scrollPos;
 }
 
 function cheatAdjustRevert(){
@@ -2020,6 +2057,7 @@ if(state==='menu'||state==='gameover')return;
 if(state==='paused'){render();requestAnimationFrame(loop);return;}
 const dt=Math.min((t-lastTime)/1000,0.05);
 lastTime=t;
+_soundsThisFrame=0;
 if(state==='playing')update(dt);
 render();
 requestAnimationFrame(loop);
@@ -2090,6 +2128,7 @@ if(rectCollide(player.x-pr,ny-pr,pr*2,pr*2,s.x,s.y,s.w,s.h))blockedY=true;
 if(!blockedX)player.x=nx;
 if(!blockedY)player.y=ny;
 if(dx!==0)player.facing=dx>0?1:-1;
+player.facingAngle=Math.atan2(dy,dx);
 player.walking=true;
 player.walkTimer+=dt;
 }else{
@@ -2142,23 +2181,28 @@ player.dmgMult=1+PASSIVES.damage.level*0.20;
 player.atkMult=1+PASSIVES.atkSpeed.level*0.18;
 orbitHitTimer+=dt;
 if(auraPulse>0)auraPulse=Math.max(0,auraPulse-dt*5);
+if(playerAtkAnim>0)playerAtkAnim=Math.max(0,playerAtkAnim-dt);
 updateWeapons(dt);
 
 // Projectiles vs enemies
 projectiles.forEach(p=>{
 p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
 if(p.life<=0){p.active=false;return}
+if(!p._hitList)p._hitList=[];// fallback for old projectiles
 enemies.forEach(e=>{
 if(!e.active)return;
+if(p._hitList.indexOf(e)>=0)return;
 const ddx=p.x-e.x,ddy=p.y-e.y;
 const r=p.r+e.r;
 if(ddx*ddx+ddy*ddy<r*r){
-damageEnemy(e,p.dmg);
+safeDamage(e,p.dmg*player.dmgMult);
+p._hitList.push(e);
 p.pierce--;
 if(p.pierce<=0)p.active=false;
 }
 });
 });
+processDeferredEffects();
 
 // Enemies move + contact damage + despawn far enemies
 enemies.forEach(e=>{
@@ -2173,11 +2217,8 @@ const spdMult=e.slowMult||1;
 if(e.type==='exploder'&&e.fuseTimer>0){
 e.fuseTimer-=dt;
 if(e.fuseTimer<=0){
-// Explode
-enemies.forEach(e2=>{if(e2===e||!e2.active)return;
-const d2=(e2.x-e.x)**2+(e2.y-e.y)**2;
-if(d2<3600){const edmg=(e.explodeDmg||20)*player.dmgMult;e2.hp-=edmg;if(e2.hp<=0){e2.active=false;kills++;const eg=gems.get();Object.assign(eg,{x:e2.x,y:e2.y,xp:e2.xp,r:5,big:false,time:gameTime});spawnParticles(e2.x,e2.y,5,e2.color);}}
-});
+// Explode — deferred to avoid nested forEach mutation
+_deferredDamages.push({x:e.x,y:e.y,radius:60,dmg:e.explodeDmg||20});
 const pd=(player.x-e.x)**2+(player.y-e.y)**2;
 if(pd<3600&&player.invTime<=0){
 let dmg2=e.explodeDmg||20;
@@ -2279,6 +2320,7 @@ e.y-=(e.y-oy)/od*60*dt;
 }
 }
 });
+processDeferredEffects();
 
 // Enemy projectiles update
 enemyProjectiles.forEach(ep=>{
@@ -2526,25 +2568,25 @@ type=selectedStage.extraEnemies[Math.floor(Math.random()*selectedStage.extraEnem
 }
 const diff=difficulty;
 if(type==='basic'){
-Object.assign(e,{x,y,r:12,speed:60+diff*5,hp:30+diff*8,maxHp:30+diff*8,dmg:8+Math.floor(diff),color:'#e55',xp:3,type:'basic',isBoss:false});
+Object.assign(e,{x,y,r:12,speed:60+diff*5,hp:30+diff*8,maxHp:30+diff*8,dmg:8+Math.floor(diff),color:'#e55',xp:3,type:'basic',isBoss:false,slowTimer:0,slowMult:1,poisonTimer:0,poisonDmg:0,_poisonTick:0,shieldUp:false,isElite:false,canSplit:false,_stunTimer:0,fuseTimer:0,shootTimer:0,healTimer:0});
 }else if(type==='fast'){
-Object.assign(e,{x,y,r:8,speed:120+diff*8,hp:15+diff*4,maxHp:15+diff*4,dmg:5+Math.floor(diff*0.5),color:'#e82',xp:2,type:'fast',isBoss:false});
+Object.assign(e,{x,y,r:8,speed:120+diff*8,hp:15+diff*4,maxHp:15+diff*4,dmg:5+Math.floor(diff*0.5),color:'#e82',xp:2,type:'fast',isBoss:false,slowTimer:0,slowMult:1,poisonTimer:0,poisonDmg:0,_poisonTick:0,shieldUp:false,isElite:false,canSplit:false,_stunTimer:0,fuseTimer:0,shootTimer:0,healTimer:0});
 }else if(type==='tank'){
-Object.assign(e,{x,y,r:20,speed:35+diff*3,hp:80+diff*20,maxHp:80+diff*20,dmg:15+Math.floor(diff*2),color:'#a4e',xp:12,type:'tank',isBoss:false});
+Object.assign(e,{x,y,r:20,speed:35+diff*3,hp:80+diff*20,maxHp:80+diff*20,dmg:15+Math.floor(diff*2),color:'#a4e',xp:12,type:'tank',isBoss:false,slowTimer:0,slowMult:1,poisonTimer:0,poisonDmg:0,_poisonTick:0,shieldUp:false,isElite:false,canSplit:false,_stunTimer:0,fuseTimer:0,shootTimer:0,healTimer:0});
 }else if(type==='ranged'){
-Object.assign(e,{x,y,r:10,speed:50,hp:20+diff*5,maxHp:20+diff*5,dmg:5,projDmg:10,color:'#4cc',xp:4,type:'ranged',isBoss:false,shootTimer:2});
+Object.assign(e,{x,y,r:10,speed:50,hp:20+diff*5,maxHp:20+diff*5,dmg:5,projDmg:10,color:'#4cc',xp:4,type:'ranged',isBoss:false,shootTimer:2,slowTimer:0,slowMult:1,poisonTimer:0,poisonDmg:0,_poisonTick:0,shieldUp:false,isElite:false,canSplit:false,_stunTimer:0,fuseTimer:0,healTimer:0});
 }else if(type==='exploder'){
-Object.assign(e,{x,y,r:8,speed:150,hp:10+diff*3,maxHp:10+diff*3,dmg:5,explodeDmg:20,color:'#f42',xp:3,type:'exploder',isBoss:false,fuseTimer:0});
+Object.assign(e,{x,y,r:8,speed:150,hp:10+diff*3,maxHp:10+diff*3,dmg:5,explodeDmg:20,color:'#f42',xp:3,type:'exploder',isBoss:false,fuseTimer:0,slowTimer:0,slowMult:1,poisonTimer:0,poisonDmg:0,_poisonTick:0,shieldUp:false,isElite:false,canSplit:false,_stunTimer:0,shootTimer:0,healTimer:0});
 }else if(type==='healer'){
-Object.assign(e,{x,y,r:10,speed:45,hp:25+diff*5,maxHp:25+diff*5,dmg:5,color:'#4e8',xp:8,type:'healer',isBoss:false,healTimer:2});
+Object.assign(e,{x,y,r:10,speed:45,hp:25+diff*5,maxHp:25+diff*5,dmg:5,color:'#4e8',xp:8,type:'healer',isBoss:false,healTimer:2,slowTimer:0,slowMult:1,poisonTimer:0,poisonDmg:0,_poisonTick:0,shieldUp:false,isElite:false,canSplit:false,_stunTimer:0,fuseTimer:0,shootTimer:0});
 }else if(type==='splitter'){
-Object.assign(e,{x,y,r:12,speed:55,hp:50+diff*10,maxHp:50+diff*10,dmg:8,color:'#da6',xp:5,type:'splitter',isBoss:false,canSplit:true});
+Object.assign(e,{x,y,r:12,speed:55,hp:50+diff*10,maxHp:50+diff*10,dmg:8,color:'#da6',xp:5,type:'splitter',isBoss:false,canSplit:true,slowTimer:0,slowMult:1,poisonTimer:0,poisonDmg:0,_poisonTick:0,shieldUp:false,isElite:false,_stunTimer:0,fuseTimer:0,shootTimer:0,healTimer:0});
 }else if(type==='shielded'){
-Object.assign(e,{x,y,r:10,speed:65,hp:35+diff*8,maxHp:35+diff*8,dmg:10,color:'#48f',xp:5,type:'shielded',isBoss:false,shieldUp:true});
+Object.assign(e,{x,y,r:10,speed:65,hp:35+diff*8,maxHp:35+diff*8,dmg:10,color:'#48f',xp:5,type:'shielded',isBoss:false,shieldUp:true,slowTimer:0,slowMult:1,poisonTimer:0,poisonDmg:0,_poisonTick:0,isElite:false,canSplit:false,_stunTimer:0,fuseTimer:0,shootTimer:0,healTimer:0});
 }else if(type==='poison'){
-Object.assign(e,{x,y,r:10,speed:70+diff*5,hp:25+diff*6,maxHp:25+diff*6,dmg:6,color:'#8a4',xp:4,type:'poison',isBoss:false});
+Object.assign(e,{x,y,r:10,speed:70+diff*5,hp:25+diff*6,maxHp:25+diff*6,dmg:6,color:'#8a4',xp:4,type:'poison',isBoss:false,slowTimer:0,slowMult:1,poisonTimer:0,poisonDmg:0,_poisonTick:0,shieldUp:false,isElite:false,canSplit:false,_stunTimer:0,fuseTimer:0,shootTimer:0,healTimer:0});
 }else if(type==='fire'){
-Object.assign(e,{x,y,r:10,speed:60+diff*5,hp:20+diff*5,maxHp:20+diff*5,dmg:8,color:'#f62',xp:5,type:'fire',isBoss:false});
+Object.assign(e,{x,y,r:10,speed:60+diff*5,hp:20+diff*5,maxHp:20+diff*5,dmg:8,color:'#f62',xp:5,type:'fire',isBoss:false,slowTimer:0,slowMult:1,poisonTimer:0,poisonDmg:0,_poisonTick:0,shieldUp:false,isElite:false,canSplit:false,_stunTimer:0,fuseTimer:0,shootTimer:0,healTimer:0});
 }
 // Apply stage multipliers
 if(selectedStage){
@@ -2563,65 +2605,38 @@ const types=['basic','fast','ranged','exploder','shielded'];
 const type=types[Math.floor(Math.random()*types.length)];
 const diff=difficulty;
 const hp=(30+diff*8)*3;
-Object.assign(e,{x,y,r:16,speed:60+diff*5,hp,maxHp:hp,dmg:12,color:'#ff0',xp:15,type:type,isBoss:false,isElite:true});
-e.r=e.r||16;
+Object.assign(e,{x,y,r:16,speed:60+diff*5,hp,maxHp:hp,dmg:12,color:'#ff0',xp:15,type:type,isBoss:false,isElite:true,slowTimer:0,slowMult:1,poisonTimer:0,poisonDmg:0,_poisonTick:0,shieldUp:false,canSplit:false,_stunTimer:0,fuseTimer:0,shootTimer:0,healTimer:0});
 const ft=floatingTexts.get();
 Object.assign(ft,{x,y:y-30,text:'⚠ 엘리트!',life:1.5,color:'#ff0',big:false});
 }
 
 function safeDamage(e,dmg){
 // dmg should already include dmgMult from caller
-e.hp-=dmg;
-const ft=floatingTexts.get();
-Object.assign(ft,{x:e.x+(Math.random()-0.5)*20,y:e.y-e.r,text:Math.floor(dmg),life:0.6,color:e.isBoss?'#f84':'#ff0',big:false});
-spawnParticles(e.x,e.y,2,e.color);
-if(e.hp<=0){
-e.active=false;kills++;
-const g=gems.get();
-Object.assign(g,{x:e.x,y:e.y,xp:e.xp,r:5,big:false,time:gameTime});
-spawnParticles(e.x,e.y,4,e.color);
-}
-}
-function damageEnemy(e,dmg){
-dmg*=player.dmgMult;
+if(!e.active)return;
 // Shielded: first hit absorbed
 if(e.shieldUp){e.shieldUp=false;spawnParticles(e.x,e.y,5,'#8cf');playSound(600,0.1,0.1);return}
 e.hp-=dmg;
 const ft=floatingTexts.get();
-const col=e.isBoss?'#f84':'#ff0';
-Object.assign(ft,{x:e.x+(Math.random()-0.5)*20,y:e.y-e.r,text:Math.floor(dmg),life:0.6,color:col,big:false});
+Object.assign(ft,{x:e.x+(Math.random()-0.5)*20,y:e.y-e.r,text:Math.floor(dmg),life:0.6,color:e.isBoss?'#f84':'#ff0',big:false});
 spawnParticles(e.x,e.y,2,e.color);
-if(e.hp<=0){
+if(e.hp<=0&&e.active){
 e.active=false;kills++;
-
 if(e.isBoss){
-// Boss death: big reward
-bossKillsThisRun++;
-activeBoss=null;
-screenShake=20;
-playSound(60,0.6,0.25,'sawtooth');
-playSound(120,0.3,0.2,'square');
-spawnParticles(e.x,e.y,25,e.color);
-spawnParticles(e.x,e.y,20,'#ff0');
-
-// Drop multiple gems in a circle
+bossKillsThisRun++;activeBoss=null;screenShake=20;
+playSound(60,0.6,0.25,'sawtooth');playSound(120,0.3,0.2,'square');
+spawnParticles(e.x,e.y,25,e.color);spawnParticles(e.x,e.y,20,'#ff0');
 const gemCount=8;
-for(let i=0;i<gemCount;i++){
-const a=Math.PI*2*i/gemCount;
-const g=gems.get();
-const gxp=Math.ceil(e.xp/gemCount);
-Object.assign(g,{x:e.x+Math.cos(a)*30,y:e.y+Math.sin(a)*30,xp:gxp,r:7,big:true,time:gameTime});
-}
-
+for(let i=0;i<gemCount;i++){const a=Math.PI*2*i/gemCount;const g=gems.get();
+Object.assign(g,{x:e.x+Math.cos(a)*30,y:e.y+Math.sin(a)*30,xp:Math.ceil(e.xp/gemCount),r:7,big:true,time:gameTime});}
 const fta=floatingTexts.get();
 Object.assign(fta,{x:e.x,y:e.y-40,text:`${e.bossName} 처치!`,life:2,color:'#ff0',big:true});
 }else{
 const g=gems.get();
 Object.assign(g,{x:e.x,y:e.y,xp:e.xp,r:5,big:false,time:gameTime});
-spawnParticles(e.x,e.y,5,e.color);
+spawnParticles(e.x,e.y,4,e.color);
 playSound(300,0.08,0.08);
 if(e.type==='tank'){screenShake=8;playSound(100,0.2,0.1,'sawtooth')}
-// Fire enemy explosion on death
+// Fire enemy death — deferred to avoid recursive forEach issues
 if(e.type==='fire'){
 screenShake=5;spawnParticles(e.x,e.y,10,'#f62');
 const pd2=(player.x-e.x)**2+(player.y-e.y)**2;
@@ -2629,19 +2644,11 @@ if(pd2<80*80&&player.invTime<=0){
 let fireDmg=15;if(charPassive.defense)fireDmg=Math.floor(fireDmg*(1-charPassive.defense));
 player.hp-=fireDmg;player.invTime=0.3;if(player.hp<=0)gameOver();
 }
-enemies.forEach(e2=>{if(e2===e||!e2.active||e2.type==='fire')return;
-const fd2=(e2.x-e.x)**2+(e2.y-e.y)**2;
-if(fd2<80*80){const fdmg=15*player.dmgMult;e2.hp-=fdmg;if(e2.hp<=0){e2.active=false;kills++;const fg=gems.get();Object.assign(fg,{x:e2.x,y:e2.y,xp:e2.xp,r:5,big:false,time:gameTime});spawnParticles(e2.x,e2.y,5,e2.color);}}});
+_deferredDamages.push({x:e.x,y:e.y,radius:80,dmg:15,excludeType:'fire'});
 }
-// Splitter: spawn 2 smaller copies
+// Splitter death — deferred spawn
 if(e.type==='splitter'&&e.canSplit){
-for(let si=0;si<2;si++){
-const se=enemies.get();
-const sa=Math.random()*Math.PI*2;
-Object.assign(se,{x:e.x+Math.cos(sa)*15,y:e.y+Math.sin(sa)*15,
-r:8,speed:e.speed,hp:Math.floor(e.maxHp/2),maxHp:Math.floor(e.maxHp/2),
-dmg:e.dmg,color:'#da6',xp:2,type:'splitter',isBoss:false,canSplit:false});
-}
+_deferredSpawns.push({x:e.x,y:e.y,maxHp:e.maxHp,speed:e.speed,dmg:e.dmg});
 }
 // Elite drop
 if(e.isElite){
@@ -2651,6 +2658,33 @@ Object.assign(mi,{x:e.x,y:e.y,type:etype,life:30,r:14});
 }
 }
 }
+}
+let _deferredDamages=[];
+let _deferredSpawns=[];
+function processDeferredEffects(){
+while(_deferredDamages.length>0){
+const dd=_deferredDamages.pop();
+enemies.forEach(e2=>{if(!e2.active)return;
+if(dd.excludeType&&e2.type===dd.excludeType)return;
+const fd2=(e2.x-dd.x)**2+(e2.y-dd.y)**2;
+if(fd2<dd.radius*dd.radius){safeDamage(e2,dd.dmg*player.dmgMult);}
+});
+}
+while(_deferredSpawns.length>0){
+const ds=_deferredSpawns.pop();
+for(let si=0;si<2;si++){
+const se=enemies.get();
+const sa=Math.random()*Math.PI*2;
+Object.assign(se,{x:ds.x+Math.cos(sa)*15,y:ds.y+Math.sin(sa)*15,
+r:8,speed:ds.speed,hp:Math.floor(ds.maxHp/2),maxHp:Math.floor(ds.maxHp/2),
+dmg:ds.dmg,color:'#da6',xp:2,type:'splitter',isBoss:false,canSplit:false,
+slowTimer:0,slowMult:1,poisonTimer:0,poisonDmg:0,_poisonTick:0,shieldUp:false,isElite:false,_stunTimer:0});
+}
+}
+}
+function damageEnemy(e,dmg){
+// Delegate to safeDamage (dmgMult applied here for backward compat)
+safeDamage(e,dmg*player.dmgMult);
 }
 
 function spawnParticles(x,y,count,color){
@@ -2690,10 +2724,9 @@ for(let i=0;i<count;i++){
 const spread=(i-((count-1)/2))*0.15;
 const a=Math.atan2(ddy,ddx)+spread;
 const p=projectiles.get();
-const isLaser=playerEvolutions.includes('laserBeam');
-Object.assign(p,{x:player.x,y:player.y,vx:Math.cos(a)*(isLaser?700:350),vy:Math.sin(a)*(isLaser?700:350),r:isLaser?3:5,life:isLaser?2:1.5,dmg:isLaser?baseDmg*1.5:baseDmg,pierce:isLaser?99:1+pierce,color:isLaser?'#f00':'#ff0'});
+Object.assign(p,{x:player.x,y:player.y,vx:Math.cos(a)*350,vy:Math.sin(a)*350,r:5,life:1.5,dmg:baseDmg,pierce:1+pierce,color:'#ff0',_hitList:[]});
 }
-playSound(500,0.05,0.06);
+playSound(500,0.05,0.06);playerAtkAnim=0.15;
 }
 }
 }
@@ -2748,7 +2781,7 @@ safeDamage(e,dmg*player.dmgMult);
 }
 }
 
-// Lightning — prioritize low HP enemies
+// Lightning — strikes from above on enemies in facing direction cone
 if(WEAPONS.lightning.level>0){
 weaponTimers.lightning-=dt*atkMult;
 if(weaponTimers.lightning<=0){
@@ -2757,23 +2790,33 @@ const cd=[0,1.5,1.5,1.2,1.2,0.9][w.level];
 const dmg=[0,35,45,45,55,70][w.level];
 const strikes=[0,1,2,2,3,5][w.level];
 weaponTimers.lightning=cd;
+const fa=player.facingAngle!=null?player.facingAngle:0;
+const coneHalf=Math.PI*0.6;// ~108 degree cone
+const maxRange=300;
+// Find enemies in facing direction, sorted by distance
 let targets=[];
-enemies.forEach(e=>targets.push(e));
-// Sort by HP ascending — finish off weak enemies first
-targets.sort((a,b)=>a.hp-b.hp);
+enemies.forEach(e=>{
+const ddx=e.x-player.x,ddy=e.y-player.y;
+const dist=Math.sqrt(ddx*ddx+ddy*ddy);
+if(dist>maxRange)return;
+let angle=Math.atan2(ddy,ddx);
+let diff=angle-fa;
+while(diff>Math.PI)diff-=Math.PI*2;
+while(diff<-Math.PI)diff+=Math.PI*2;
+if(Math.abs(diff)<=coneHalf)targets.push({e,dist});
+});
+targets.sort((a,b)=>a.dist-b.dist);
 const isThunderGod=playerEvolutions.includes('thunderGod');
 const lColors=['','#ff8','#ff8','#8ff','#8ff','#f8f'];
 const lCol=lColors[w.level]||'#ff8';
-// Collect all targets to damage (main + chain) then apply at once
 let allHits=[];
 for(let i=0;i<Math.min(strikes,targets.length);i++){
-allHits.push({e:targets[i],d:dmg*player.dmgMult});
-// Chain targets (thunderGod)
+allHits.push({e:targets[i].e,d:dmg*player.dmgMult});
 if(isThunderGod){
 let best1=null,best2=null,b1d=40000,b2d=40000;
 for(let ci=0;ci<targets.length;ci++){
-const ce=targets[ci];if(ce===targets[i])continue;
-const cd2=(ce.x-targets[i].x)**2+(ce.y-targets[i].y)**2;
+const ce=targets[ci].e;if(ce===targets[i].e)continue;
+const cd2=(ce.x-targets[i].e.x)**2+(ce.y-targets[i].e.y)**2;
 if(cd2<b1d){b2d=b1d;best2=best1;b1d=cd2;best1=ce}
 else if(cd2<b2d){b2d=cd2;best2=ce}
 }
@@ -2781,22 +2824,20 @@ if(best1)allHits.push({e:best1,d:dmg*0.5*player.dmgMult,chain:true});
 if(best2)allHits.push({e:best2,d:dmg*0.5*player.dmgMult,chain:true});
 }
 }
-// Apply all damage (no recursion, direct HP)
 for(const hit of allHits){
 const e=hit.e;if(!e.active)continue;
 e.hp-=hit.d;
 const ft=floatingTexts.get();
 Object.assign(ft,{x:e.x+(Math.random()-0.5)*10,y:e.y-e.r,text:Math.floor(hit.d),life:0.5,color:hit.chain?'#ff0':lCol,big:false});
-if(!hit.chain){
-// Add zigzag lightning bolt visual
-lightningBolts.push({x1:player.x,y1:player.y,x2:e.x,y2:e.y,life:0.25,color:lCol});
-}
+// Lightning bolt from above (not from player)
+lightningBolts.push({x1:e.x+(Math.random()-0.5)*20,y1:e.y-200,x2:e.x,y2:e.y,life:0.3,color:lCol});
+spawnParticles(e.x,e.y,3,lCol);
 if(e.hp<=0){e.active=false;kills++;
 const g=gems.get();Object.assign(g,{x:e.x,y:e.y,xp:e.xp,r:5,big:false,time:gameTime});
 spawnParticles(e.x,e.y,3,e.color);
 }
 }
-if(allHits.length>0)playSound(900,0.12,0.08,'sawtooth');
+if(allHits.length>0){playSound(900,0.12,0.08,'sawtooth');playerAtkAnim=0.15;}
 }
 }
 
@@ -2960,6 +3001,89 @@ dmg:Math.floor(tm.dmg*0.5),blast:Math.floor(tm.blast*0.6),isCluster:true});
 }
 }
 
+// Sword
+if(WEAPONS.sword.level>0){
+weaponTimers.sword-=dt*atkMult;
+if(weaponTimers.sword<=0){
+const lv=WEAPONS.sword.level;
+const cd=[0,0.8,0.8,0.6,0.6,0.5][lv];
+const dmg=[0,20,25,30,38,48][lv];
+const range=[0,60,70,70,80,100][lv];
+const isFullCircle=lv>=5;
+const knockback=lv>=3;
+weaponTimers.sword=cd;
+const swingAngle=player.facingAngle!=null?player.facingAngle:(player.facing>=0?0:Math.PI);
+const arcRad=isFullCircle?Math.PI*2:Math.PI;
+enemies.forEach(e=>{
+const dx=e.x-player.x, dy=e.y-player.y;
+const dist=Math.sqrt(dx*dx+dy*dy);
+if(dist>range+e.r) return;
+if(!isFullCircle){
+const angle=Math.atan2(dy,dx);
+let diff=angle-swingAngle;
+while(diff>Math.PI)diff-=Math.PI*2;
+while(diff<-Math.PI)diff+=Math.PI*2;
+if(Math.abs(diff)>arcRad/2) return;
+}
+safeDamage(e, dmg*player.dmgMult);
+if(knockback && dist>1){
+e.x+=dx/dist*40;
+e.y+=dy/dist*40;
+}
+});
+swordSwings.push({x:player.x, y:player.y, angle:swingAngle, arc:arcRad, range:range, life:0.2, maxLife:0.2, color:WEAPONS.sword.color});
+playSound(300,0.1,0.1,'sawtooth');playerAtkAnim=0.2;
+if(playerEvolutions.includes('holyBlade')){
+const p=projectiles.get();
+Object.assign(p,{x:player.x,y:player.y,
+vx:Math.cos(swingAngle)*400,vy:Math.sin(swingAngle)*400,
+r:6,life:1.0,dmg:dmg*0.7,pierce:5,color:'#aaf',_hitList:[]});
+}
+}
+}
+
+// Bow — fires in facing direction
+if(WEAPONS.bow.level>0){
+weaponTimers.bow-=dt*atkMult;
+if(weaponTimers.bow<=0){
+const lv=WEAPONS.bow.level;
+const cd=[0,0.8,0.8,0.7,0.7,0.6][lv];
+const dmg=[0,30,38,38,48,55][lv];
+const pierce=[0,2,2,3,3,4][lv];
+const count=[0,1,1,1,2,3][lv];
+weaponTimers.bow=cd;
+const fa=player.facingAngle!=null?player.facingAngle:0;
+for(let i=0;i<count;i++){
+const spread=(i-((count-1)/2))*0.2;
+const a=fa+spread;
+const p=projectiles.get();
+Object.assign(p,{x:player.x,y:player.y,vx:Math.cos(a)*320,vy:Math.sin(a)*320,r:4,life:1.8,dmg:dmg,pierce:pierce,color:'#6b4',isArrow:true,_hitList:[]});
+}
+playSound(450,0.06,0.06);playerAtkAnim=0.15;
+}
+}
+
+// Gun
+if(WEAPONS.gun.level>0){
+weaponTimers.gun-=dt*atkMult;
+if(weaponTimers.gun<=0){
+const lv=WEAPONS.gun.level;
+const cd=[0,0.4,0.4,0.35,0.35,0.3][lv];
+const dmg=[0,10,13,16,16,20][lv];
+const pierce=[0,0,0,1,1,1][lv];
+const count=[0,1,1,1,2,3][lv];
+weaponTimers.gun=cd;
+const fa2=player.facingAngle!=null?player.facingAngle:0;
+for(let i=0;i<count;i++){
+const spread=(i-((count-1)/2))*0.12;
+const a=fa2+spread;
+const p=projectiles.get();
+Object.assign(p,{x:player.x,y:player.y,vx:Math.cos(a)*500,vy:Math.sin(a)*500,r:3,life:1.0,dmg:dmg,pierce:1+pierce,color:'#f88',isBullet:true,_hitList:[]});
+}
+playSound(600,0.04,0.08);playerAtkAnim=0.1;
+}
+}
+
 // Sub-weapons
 function subSynergy(key){return selectedChar&&selectedChar.subWeapon===key?1.2:1}
 
@@ -2977,7 +3101,7 @@ let hit=false;
 enemies.forEach(e=>{
 const d=Math.sqrt((e.x-player.x)**2+(e.y-player.y)**2);
 if(d<range+e.r){
-damageEnemy(e,dmg);
+safeDamage(e,dmg*player.dmgMult);
 const a=Math.atan2(e.y-player.y,e.x-player.x);
 e.x+=Math.cos(a)*kb;e.y+=Math.sin(a)*kb;
 if(stun>0)e._stunTimer=(e._stunTimer||0)+stun;
@@ -2986,65 +3110,6 @@ hit=true;
 });
 if(hit){playSound(300,0.1,0.1,'square');
 shieldBashVisuals.push({x:player.x,y:player.y,range:range,life:0.2});
-}
-}
-}
-
-// Magic Circle
-if(SUB_WEAPONS.magicCircle.level>0){
-weaponTimers.magicCircle-=dt*atkMult;
-if(weaponTimers.magicCircle<=0){
-const lv=SUB_WEAPONS.magicCircle.level;
-weaponTimers.magicCircle=3;
-const maxCircles=[0,1,1,2,2,3][lv];
-if(magicCircles.count()<maxCircles){
-const mc=magicCircles.get();
-Object.assign(mc,{x:player.x,y:player.y,life:4,
-dmg:[0,8,12,15,18,22][lv]*subSynergy('magicCircle'),
-radius:[0,60,70,70,80,80][lv],
-tickTimer:0,slow:lv>=5?0.3:0});
-playSound(400,0.15,0.08,'sine');
-}
-}
-magicCircles.forEach(mc=>{
-mc.life-=dt;mc.tickTimer-=dt;
-if(mc.life<=0){mc.active=false;return}
-if(mc.tickTimer<=0){
-mc.tickTimer=0.5;
-enemies.forEach(e=>{
-const d=Math.sqrt((e.x-mc.x)**2+(e.y-mc.y)**2);
-if(d<mc.radius+e.r){damageEnemy(e,mc.dmg)}
-});
-}
-});
-}
-
-// Flurry
-if(SUB_WEAPONS.flurry.level>0){
-const lv=SUB_WEAPONS.flurry.level;
-const rate=[0,6,7,8,9,10][lv];
-const range=[0,60,60,70,70,80][lv];
-const dmg=[0,5,7,9,12,15][lv]*subSynergy('flurry');
-weaponTimers.flurry-=dt;
-if(weaponTimers.flurry<=0){
-weaponTimers.flurry=1/rate;
-let target=null,bestD=range*range;
-enemies.forEach(e=>{
-const d=(e.x-player.x)**2+(e.y-player.y)**2;
-if(d<bestD){bestD=d;target=e}
-});
-if(target){
-damageEnemy(target,dmg);
-flurryVisuals.push({x:target.x+(Math.random()-0.5)*8,y:target.y+(Math.random()-0.5)*8,life:0.12});
-if(lv>=5){
-let chain=null,bestD2=900;
-enemies.forEach(e=>{
-if(e===target)return;
-const d=(e.x-target.x)**2+(e.y-target.y)**2;
-if(d<bestD2){bestD2=d;chain=e}
-});
-if(chain)damageEnemy(chain,dmg*0.5);
-}
 }
 }
 }
@@ -3073,12 +3138,99 @@ const fx=player.x+Math.cos(a)*fRadius;
 const fy=player.y+Math.sin(a)*fRadius;
 const p=projectiles.get();
 const da=Math.atan2(target.y-fy,target.x-fx);
-Object.assign(p,{x:fx,y:fy,vx:Math.cos(da)*280,vy:Math.sin(da)*280,r:3,life:1,dmg:dmg,pierce:1,color:'#4f8'});
+Object.assign(p,{x:fx,y:fy,vx:Math.cos(da)*280,vy:Math.sin(da)*280,r:3,life:1,dmg:dmg,pierce:1,color:'#4f8',_hitList:[]});
 }
 }
 }
 }
 }
+
+// Trap — places trap, enemies stepping on it get rooted
+if(SUB_WEAPONS.trap.level>0){
+weaponTimers.trap-=dt;
+if(weaponTimers.trap<=0){
+const lv=SUB_WEAPONS.trap.level;
+const cd=5;
+const dur=[0,4,5,5,6,6][lv];
+const hold=[0,1.5,2,2,2.5,3.5][lv];
+const range=[0,40,40,50,50,60][lv];
+const max=[0,1,1,2,2,3][lv];
+weaponTimers.trap=cd;
+if(traps.length<max){
+traps.push({x:player.x,y:player.y,life:dur,hold:hold,range:range,triggered:false});
+playSound(200,0.05,0.05);
+}
+}
+// Update traps
+for(let ti=traps.length-1;ti>=0;ti--){
+const tr=traps[ti];
+tr.life-=dt;
+if(tr.life<=0){traps[ti]=traps[traps.length-1];traps.pop();continue}
+if(!tr.triggered){
+let triggered=false;
+enemies.forEach(e=>{
+const d2=(e.x-tr.x)**2+(e.y-tr.y)**2;
+if(d2<(tr.range+e.r)*(tr.range+e.r)){
+triggered=true;
+e.slowTimer=tr.hold;e.slowMult=0;
+}
+});
+if(triggered){
+tr.triggered=true;
+spawnParticles(tr.x,tr.y,6,'#a86');
+playSound(300,0.1,0.08);
+}
+}
+}
+}
+
+// Poison Pool — places poison zone, enemies take DoT
+if(SUB_WEAPONS.poisonPool.level>0){
+weaponTimers.poisonPool-=dt;
+if(weaponTimers.poisonPool<=0){
+const lv=SUB_WEAPONS.poisonPool.level;
+const cd=4;
+const dmg=[0,5,8,8,12,17][lv];
+const dur=[0,4,5,5,6,6][lv];
+const dotDur=[0,2,2,3,3,4][lv];
+const range=[0,50,50,60,60,75][lv];
+const max=[0,1,1,2,2,3][lv];
+weaponTimers.poisonPool=cd;
+if(poisonPools.length<max){
+poisonPools.push({x:player.x,y:player.y,life:dur,dmg:dmg,dotDur:dotDur,range:range,tickTimer:0});
+playSound(180,0.06,0.05);
+}
+}
+// Update poison pools
+for(let pi=poisonPools.length-1;pi>=0;pi--){
+const pp=poisonPools[pi];
+pp.life-=dt;pp.tickTimer-=dt;
+if(pp.life<=0){poisonPools[pi]=poisonPools[poisonPools.length-1];poisonPools.pop();continue}
+if(pp.tickTimer<=0){
+pp.tickTimer=0.5;
+enemies.forEach(e=>{
+const d2=(e.x-pp.x)**2+(e.y-pp.y)**2;
+if(d2<(pp.range+e.r)*(pp.range+e.r)){
+safeDamage(e,pp.dmg*player.dmgMult);
+e.poisonTimer=pp.dotDur;e.poisonDmg=pp.dmg*0.3;
+}
+});
+}
+}
+}
+
+// Update poison DoT on enemies
+enemies.forEach(e=>{
+if(e.poisonTimer&&e.poisonTimer>0){
+e.poisonTimer-=dt;
+e._poisonTick=(e._poisonTick||0)-dt;
+if(e._poisonTick<=0){
+e._poisonTick=0.5;
+safeDamage(e,e.poisonDmg*player.dmgMult);
+}
+}
+});
+processDeferredEffects();
 
 function levelUp(){
 player.level++;
@@ -3121,17 +3273,17 @@ if(key==='shieldBash'){
 const dmg=[0,12,18,25,30,40],range=[0,50,60,70,80,90],kb=[0,80,80,120,120,120];
 return{dmg:dmg[lv],range:range[lv],kb:kb[lv]};
 }
-if(key==='magicCircle'){
-const dmg=[0,8,12,15,18,22],radius=[0,60,70,70,80,80],max=[0,1,1,2,2,3];
-return{dmg:dmg[lv],radius:radius[lv],max:max[lv]};
-}
-if(key==='flurry'){
-const dmg=[0,5,7,9,12,15],rate=[0,6,7,8,9,10],range=[0,60,60,70,70,80];
-return{dmg:dmg[lv],rate:rate[lv],range:range[lv]};
-}
 if(key==='familiar'){
 const dmg=[0,10,14,16,20,25],count=[0,1,1,2,2,3],rate=[0,1.2,1.2,1.2,1.5,1.8];
 return{dmg:dmg[lv],count:count[lv],rate:rate[lv]};
+}
+if(key==='trap'){
+const dur=[0,4,5,5,6,6],hold=[0,1.5,2,2,2.5,3.5],range=[0,40,40,50,50,60],max=[0,1,1,2,2,3];
+return{dur:dur[lv],hold:hold[lv],range:range[lv],max:max[lv]};
+}
+if(key==='poisonPool'){
+const dmg=[0,5,8,8,12,17],dur=[0,4,5,5,6,6],dot=[0,2,2,3,3,4],range=[0,50,50,60,60,75],max=[0,1,1,2,2,3];
+return{dmg:dmg[lv],dur:dur[lv],dot:dot[lv],range:range[lv],max:max[lv]};
 }
 if(key==='firewall'){
 const dmg=[0,14,20,26,34,40],width=[0,20,24,24,30,36],dur=[0,2,2,3,3,4];
@@ -3149,6 +3301,27 @@ if(key==='landmine'){
 const dmg=[0,40,55,65,80,100],blast=[0,50,50,60,60,80],max=[0,3,4,5,6,8];
 return{dmg:dmg[lv],blast:blast[lv],max:max[lv]};
 }
+if(key==='sword'){
+const dmg=[0,20,25,30,38,48];
+const cd=[0,0.8,0.8,0.6,0.6,0.5];
+const range=[0,60,70,70,80,100];
+const arc=[0,180,180,180,180,360];
+return{dmg:dmg[lv],cd:cd[lv],range:range[lv],arc:arc[lv]};
+}
+if(key==='bow'){
+const dmg=[0,30,38,38,48,55];
+const cd=[0,0.8,0.8,0.7,0.7,0.6];
+const pierce=[0,2,2,3,3,4];
+const count=[0,1,1,1,2,3];
+return{dmg:dmg[lv],cd:cd[lv],pierce:pierce[lv],count:count[lv]};
+}
+if(key==='gun'){
+const dmg=[0,10,13,16,16,20];
+const cd=[0,0.4,0.4,0.35,0.35,0.3];
+const pierce=[0,0,0,1,1,1];
+const count=[0,1,1,1,2,3];
+return{dmg:dmg[lv],cd:cd[lv],pierce:1+pierce[lv],count:count[lv]};
+}
 return{};
 }
 
@@ -3158,13 +3331,16 @@ if(key==='aura')return `데미지 ${s.dmg} | 쿨다운 ${s.cd}s | 범위 ${s.rad
 if(key==='orbit')return `데미지 ${s.dmg} | 개수 ${s.count} | 반경 ${s.radius}`;
 if(key==='lightning')return `데미지 ${s.dmg} | 쿨다운 ${s.cd}s | 타격 ${s.strikes}회`;
 if(key==='shieldBash')return `데미지 ${s.dmg} | 범위 ${s.range} | 넉백 ${s.kb}`;
-if(key==='magicCircle')return `데미지 ${s.dmg}/틱 | 반경 ${s.radius} | 최대 ${s.max}개`;
-if(key==='flurry')return `데미지 ${s.dmg} | 연타 ${s.rate}/s | 범위 ${s.range}`;
 if(key==='familiar')return `데미지 ${s.dmg} | 소환수 ${s.count} | 공격 ${s.rate}/s`;
+if(key==='trap')return `장판 ${s.dur}s | 속박 ${s.hold}s | 범위 ${s.range} | 최대 ${s.max}개`;
+if(key==='poisonPool')return `독 ${s.dmg}/틱 | 장판 ${s.dur}s | 도트 ${s.dot}s | 최대 ${s.max}개`;
 if(key==='firewall')return `데미지 ${s.dmg}/틱 | 너비 ${s.width} | 지속 ${s.dur}s`;
 if(key==='frost')return `데미지 ${s.dmg} | 범위 ${s.radius} | 둔화 ${s.slow}%`;
 if(key==='boomerang')return `데미지 ${s.dmg} | 사거리 ${s.range} | ${s.count}개`;
 if(key==='landmine')return `데미지 ${s.dmg} | 폭발 ${s.blast} | 최대 ${s.max}개`;
+if(key==='sword') return `데미지 ${s.dmg} | 쿨다운 ${s.cd}s | 범위 ${s.range} | ${s.arc}°`;
+if(key==='bow') return `데미지 ${s.dmg} | 쿨다운 ${s.cd}s | 관통 ${s.pierce} | ${s.count}발`;
+if(key==='gun') return `데미지 ${s.dmg} | 쿨다운 ${s.cd}s | 관통 ${s.pierce} | ${s.count}발`;
 return '';
 }
 
@@ -3329,6 +3505,33 @@ const er2=8+Math.sin(t*8)*10;
 c.beginPath();c.arc(cx,cy,er2,0,Math.PI*2);c.stroke();
 c.fillStyle='#f84';c.fillRect(cx-2,cy-2,4,4);
 }
+}else if(key==='sword'){
+const sa=t*3;
+const sr=18;
+c.strokeStyle='#aaf';c.lineWidth=3;c.globalAlpha=0.6;
+c.beginPath();c.arc(cx-5,cy,sr,sa-Math.PI/2,sa+Math.PI/2);c.stroke();
+c.globalAlpha=0.3;c.strokeStyle='#fff';c.lineWidth=2;
+c.beginPath();c.arc(cx-5,cy,sr*0.7,sa-Math.PI/2,sa+Math.PI/2);c.stroke();
+c.globalAlpha=1;
+c.fillStyle='#4af';c.fillRect(cx-8,cy-2,4,4);
+c.fillStyle='#e55';c.fillRect(cx+10,cy-3,5,6);
+}else if(key==='bow'){
+// Arrow flying with arc trail
+const ax=10+((t*100)%60);
+c.fillStyle='#6b4';c.fillRect(ax,cy-1,8,2);
+c.fillStyle='#a86';c.fillRect(ax-2,cy-2,3,4);// fletching
+c.globalAlpha=0.3;c.fillRect(ax-8,cy,6,1);c.globalAlpha=1;
+c.fillStyle='#e55';c.fillRect(w-14,cy-4,8,8);
+c.fillStyle='#4af';c.fillRect(4,cy-2,4,4);
+}else if(key==='gun'){
+// Rapid bullets
+for(let gi=0;gi<3;gi++){
+const gx=15+((t*200+gi*25)%70);
+c.fillStyle='#f88';c.fillRect(gx,cy-1+(gi-1)*4,4,2);
+c.globalAlpha=0.2;c.fillRect(gx-6,cy+(gi-1)*4,6,1);c.globalAlpha=1;
+}
+c.fillStyle='#e55';c.fillRect(w-14,cy-4,8,8);
+c.fillStyle='#4af';c.fillRect(4,cy-2,4,4);
 }
 }else if(type==='passive'){
 if(key==='speed'){
@@ -3394,22 +3597,24 @@ c.globalAlpha=flash;c.strokeStyle='#fff';c.lineWidth=2;
 const sr=15+Math.sin(t*4)*5;
 c.beginPath();c.arc(cx,cy,sr,Math.PI*0.8,Math.PI*2.2);c.stroke();
 c.globalAlpha=1;c.fillStyle='#4af';c.fillRect(cx-2,cy-2,4,4);
-}else if(key==='magicCircle'){
-const pulse2=1+Math.sin(t*3)*0.1;
-c.strokeStyle='#c6f';c.lineWidth=1;c.globalAlpha=0.5;
-c.beginPath();c.arc(cx,cy,16*pulse2,0,Math.PI*2);c.stroke();
-c.globalAlpha=0.2;c.fillStyle='#c6f';
-c.beginPath();c.arc(cx,cy,16*pulse2,0,Math.PI*2);c.fill();
+}else if(key==='trap'){
+// Trap preview — jaws opening/closing
+const open=Math.sin(t*3)>0;
+c.fillStyle='#a86';c.fillRect(cx-10,cy,20,4);
+if(open){c.fillRect(cx-8,cy-6,4,6);c.fillRect(cx+4,cy-6,4,6);}
+else{c.fillRect(cx-6,cy-2,12,2);}
+c.fillStyle='#e55';c.fillRect(cx+14,cy-2,4,4);
+}else if(key==='poisonPool'){
+// Poison pool preview — bubbling green zone
+const pr2=12+Math.sin(t*3)*2;
+c.globalAlpha=0.3;c.fillStyle='#4a2';
+c.beginPath();c.arc(cx,cy,pr2,0,Math.PI*2);c.fill();
+c.globalAlpha=0.6;c.strokeStyle='#6c3';c.lineWidth=1;
+c.beginPath();c.arc(cx,cy,pr2,0,Math.PI*2);c.stroke();
 c.globalAlpha=1;
-}else if(key==='flurry'){
-for(let fi=0;fi<3;fi++){
-const fx2=cx+10+Math.sin(t*12+fi*2)*3;
-const fy2=cy+(fi-1)*6;
-c.globalAlpha=0.4+Math.sin(t*10+fi)*0.4;
-c.fillStyle='#fa4';c.fillRect(fx2-2,fy2-2,4,4);
-}c.globalAlpha=1;
-c.fillStyle='#e55';c.fillRect(cx+16,cy-4,6,8);
-c.fillStyle='#4af';c.fillRect(cx-6,cy-2,4,4);
+for(let bi=0;bi<3;bi++){
+const bub=cy-Math.abs(Math.sin(t*4+bi))*8;
+c.fillStyle='#8c4';c.beginPath();c.arc(cx-4+bi*4,bub,1.5,0,Math.PI*2);c.fill();}
 }else if(key==='familiar'){
 c.fillStyle='#4f8';
 const fa2=t*2;
@@ -3659,9 +3864,9 @@ return dots;
 }
 
 function updateBuildPanel(){
-const weaponIcons={projectile:'⚔',aura:'◎',orbit:'◈',lightning:'⚡',firewall:'🔥',frost:'❄',boomerang:'🪃',landmine:'💣'};
+const weaponIcons={projectile:'⚔',aura:'◎',orbit:'◈',lightning:'⚡',firewall:'🔥',frost:'❄',boomerang:'🪃',landmine:'💣',sword:'🗡',bow:'🏹',gun:'🔫'};
 const passiveIcons={speed:'»',maxHp:'♥',atkSpeed:'↑',damage:'✦'};
-const subIcons={shieldBash:'🛡',magicCircle:'🔮',flurry:'👊',familiar:'🌀'};
+const subIcons={shieldBash:'🛡',magicCircle:'🔮',flurry:'👊',familiar:'🌀',trap:'🪤',poisonPool:'☠️'};
 let whtml='<div class="build-label">무기</div>';
 for(const k of playerWeapons){
 const lv=WEAPONS[k].level;const ml=WEAPONS[k].maxLv;const maxed=lv>=ml;
@@ -4372,6 +4577,52 @@ ctx.restore();
 ctx.globalAlpha=1;
 });
 
+// Traps on ground
+for(const tr of traps){
+ctx.save();ctx.translate(tr.x,tr.y);
+if(!tr.triggered){
+// Unsprung trap — brown metal jaws
+ctx.globalAlpha=0.7;
+ctx.fillStyle='#a86';ctx.fillRect(-8,-2,16,4);// base
+ctx.fillStyle='#876';ctx.fillRect(-6,-6,3,4);ctx.fillRect(3,-6,3,4);// jaws up
+ctx.fillStyle='#765';ctx.fillRect(-4,-4,2,2);ctx.fillRect(2,-4,2,2);// teeth
+// Trigger plate
+ctx.fillStyle='#c96';ctx.fillRect(-3,-1,6,2);
+ctx.globalAlpha=1;
+// Life indicator
+if(tr.life<3){ctx.globalAlpha=Math.sin(gameTime*6)*0.5+0.5;
+ctx.strokeStyle='#a86';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,tr.range,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
+}else{
+// Sprung trap — chains visible
+ctx.globalAlpha=0.4;
+ctx.strokeStyle='#a86';ctx.lineWidth=1;
+ctx.beginPath();ctx.arc(0,0,tr.range,0,Math.PI*2);ctx.stroke();
+ctx.fillStyle='#a86';ctx.fillRect(-6,-1,12,2);
+ctx.fillStyle='#876';ctx.fillRect(-8,-2,4,1);ctx.fillRect(4,-2,4,1);// jaws closed
+ctx.globalAlpha=1;
+}
+ctx.restore();
+}
+
+// Poison pools on ground
+for(const pp of poisonPools){
+const alpha=Math.min(1,pp.life/2)*0.4;
+ctx.globalAlpha=alpha;
+ctx.fillStyle='#4a2';
+ctx.beginPath();ctx.arc(pp.x,pp.y,pp.range,0,Math.PI*2);ctx.fill();
+ctx.globalAlpha=alpha*1.5;
+ctx.strokeStyle='#6c3';ctx.lineWidth=2;
+ctx.beginPath();ctx.arc(pp.x,pp.y,pp.range,0,Math.PI*2);ctx.stroke();
+// Bubbles
+for(let bi=0;bi<4;bi++){
+const ba=gameTime*2+bi*Math.PI/2;
+const bx=pp.x+Math.cos(ba)*pp.range*0.5;
+const by=pp.y+Math.sin(ba)*pp.range*0.5-Math.abs(Math.sin(gameTime*3+bi))*6;
+ctx.fillStyle='#8c4';ctx.beginPath();ctx.arc(bx,by,2,0,Math.PI*2);ctx.fill();
+}
+ctx.globalAlpha=1;
+}
+
 // Aura visual — Terraria-style rotating spike/thorn ring
 if(WEAPONS.aura.level>0){
 const aLv=WEAPONS.aura.level;
@@ -4601,20 +4852,57 @@ ctx.fillStyle='#f00';ctx.fillRect(-10,-1.5,20,3);
 ctx.fillStyle='#faa';ctx.fillRect(-8,-0.5,16,1);
 ctx.globalAlpha=1;
 ctx.restore();
-}else{
-// Arrow/bullet: 4x2 pixel rect rotated in direction of travel
+}else if(p.isBullet){
+// Bullet: small metallic round + muzzle flash trail + smoke
 ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
-// Trail: 2-3 fading rectangles behind
+// Smoke trail
+ctx.globalAlpha=0.06;ctx.fillStyle='#aaa';
+ctx.beginPath();ctx.arc(-12,0,4,0,Math.PI*2);ctx.fill();
+ctx.beginPath();ctx.arc(-20,(Math.random()-0.5)*3,3,0,Math.PI*2);ctx.fill();
+// Fire trail (close behind bullet)
+ctx.globalAlpha=0.4;ctx.fillStyle='#f80';ctx.fillRect(-8,-1,6,2);
+ctx.globalAlpha=0.2;ctx.fillStyle='#f44';ctx.fillRect(-14,-1,6,2);
+ctx.globalAlpha=1;
+// Bullet body (brass/gold)
+ctx.fillStyle='#da6';ctx.fillRect(-2,-2,5,4);
+// Bullet tip (silver)
+ctx.fillStyle='#ddd';
+ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(2,-2);ctx.lineTo(2,2);ctx.closePath();ctx.fill();
+// Bright core
+ctx.fillStyle='#fff';ctx.fillRect(1,-1,2,2);
+ctx.restore();
+}else if(p.isArrow){
+// Arrow: shaft + arrowhead + fletching
+ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
+// Trail
+ctx.globalAlpha=0.15;ctx.fillStyle='#6b4';ctx.fillRect(-16,-1,12,2);
+ctx.globalAlpha=0.08;ctx.fillRect(-26,-1,10,2);
+ctx.globalAlpha=1;
+// Shaft (brown)
+ctx.fillStyle='#a86';ctx.fillRect(-8,-1,12,2);
+// Arrowhead (gray, triangle)
+ctx.fillStyle='#ccc';
+ctx.beginPath();ctx.moveTo(6,0);ctx.lineTo(3,-3);ctx.lineTo(3,3);ctx.closePath();ctx.fill();
+// Arrowhead tip
+ctx.fillStyle='#fff';
+ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(5,-2);ctx.lineTo(5,2);ctx.closePath();ctx.fill();
+// Fletching (green feathers)
+ctx.fillStyle='#6b4';
+ctx.fillRect(-9,-3,3,2);ctx.fillRect(-9,1,3,2);
+ctx.fillStyle='#5a3';
+ctx.fillRect(-10,-2,2,1);ctx.fillRect(-10,1,2,1);
+ctx.restore();
+}else{
+// Bullet/generic: 4x2 pixel rect rotated in direction of travel
+ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
 for(let ti=1;ti<=3;ti++){
 ctx.globalAlpha=0.3/ti;
-ctx.fillStyle=pColors;
+ctx.fillStyle=p.color||pColors;
 ctx.fillRect(-4*ti-2,-1,3,2);
 }
 ctx.globalAlpha=1;
-// Main projectile body
-ctx.fillStyle=pColors;
+ctx.fillStyle=p.color||pColors;
 ctx.fillRect(-2,-1,4,2);
-// Bright tip
 ctx.fillStyle='#fff';
 ctx.fillRect(1,-0.5,2,1);
 ctx.restore();
@@ -4641,7 +4929,7 @@ ctx.globalAlpha=1;
 for(let bi=lightningBolts.length-1;bi>=0;bi--){
 const lb=lightningBolts[bi];
 lb.life-=1/60;
-if(lb.life<=0){lightningBolts.splice(bi,1);continue;}
+if(lb.life<=0){lightningBolts[bi]=lightningBolts[lightningBolts.length-1];lightningBolts.pop();continue;}
 const alpha=Math.min(1,lb.life*6);
 const dx=lb.x2-lb.x1,dy=lb.y2-lb.y1;
 const dist=Math.sqrt(dx*dx+dy*dy);
@@ -4792,7 +5080,7 @@ ctx.globalAlpha=1;
 for(let mi=mineExplosions.length-1;mi>=0;mi--){
 const me=mineExplosions[mi];
 me.life-=1/60;
-if(me.life<=0){mineExplosions.splice(mi,1);continue;}
+if(me.life<=0){mineExplosions[mi]=mineExplosions[mineExplosions.length-1];mineExplosions.pop();continue;}
 const t=1-me.life/0.3;
 const r=me.blast*t;
 // Bright flash center
@@ -4819,7 +5107,7 @@ ctx.globalAlpha=1;
 for(let bi=shieldBashVisuals.length-1;bi>=0;bi--){
 const sb=shieldBashVisuals[bi];
 sb.life-=1/60;
-if(sb.life<=0){shieldBashVisuals.splice(bi,1);continue;}
+if(sb.life<=0){shieldBashVisuals[bi]=shieldBashVisuals[shieldBashVisuals.length-1];shieldBashVisuals.pop();continue;}
 const alpha=sb.life*5;
 ctx.globalAlpha=alpha*0.6;
 ctx.strokeStyle='#fff';ctx.lineWidth=3;
@@ -4834,7 +5122,7 @@ ctx.globalAlpha=1;
 for(let fi=flurryVisuals.length-1;fi>=0;fi--){
 const fv=flurryVisuals[fi];
 fv.life-=1/60;
-if(fv.life<=0){flurryVisuals.splice(fi,1);continue;}
+if(fv.life<=0){flurryVisuals[fi]=flurryVisuals[flurryVisuals.length-1];flurryVisuals.pop();continue;}
 const alpha=fv.life*8;
 ctx.globalAlpha=alpha;
 // Small orange fist/impact
@@ -4847,13 +5135,43 @@ ctx.restore();
 ctx.globalAlpha=1;
 }
 
+// Sword swings
+for(let si=swordSwings.length-1;si>=0;si--){
+const sw=swordSwings[si];
+sw.life-=1/60;
+if(sw.life<=0){swordSwings[si]=swordSwings[swordSwings.length-1];swordSwings.pop();continue;}
+const alpha=sw.life/sw.maxLife;
+ctx.save();
+ctx.translate(sw.x, sw.y);
+ctx.globalAlpha=alpha*0.6;
+ctx.strokeStyle='#fff';
+ctx.lineWidth=3;
+ctx.beginPath();
+const r=sw.range*(1-alpha*0.3);
+ctx.arc(0,0,r,sw.angle-sw.arc/2,sw.angle+sw.arc/2);
+ctx.stroke();
+ctx.strokeStyle=sw.color;
+ctx.lineWidth=2;
+ctx.beginPath();
+ctx.arc(0,0,r*0.8,sw.angle-sw.arc/2,sw.angle+sw.arc/2);
+ctx.stroke();
+ctx.strokeStyle='rgba(170,170,255,'+alpha*0.3+')';
+ctx.lineWidth=8;
+ctx.beginPath();
+ctx.arc(0,0,r*0.6,sw.angle-sw.arc/2,sw.angle+sw.arc/2);
+ctx.stroke();
+ctx.globalAlpha=1;
+ctx.restore();
+}
+
 // Player (pixel sprite with walk animation + flip)
 const sprObj=SPRITES[player.charId];
 if(sprObj){
 const walkFrame=player.walking&&Math.floor(player.walkTimer/0.15)%2===1;
 const pdata=walkFrame?sprObj.walk:sprObj.idle;
 const ps=2;
-const pw=16*ps,ph=pdata.length*ps;
+const sprW=pdata[0].length;
+const pw=sprW*ps,ph=pdata.length*ps;
 ctx.save();ctx.translate(player.x,player.y-ph/2);
 if(player.invTime>0&&Math.floor(player.invTime*10)%2){
 ctx.globalAlpha=0.35;
@@ -4864,11 +5182,76 @@ const ch=pdata[py][px];
 const col=SPRITE_COLORS[ch];
 if(!col)continue;
 ctx.fillStyle=col;
-const drawX=flip?(16-1-px)*ps-pw/2:px*ps-pw/2;
+const drawX=flip?(sprW-1-px)*ps-pw/2:px*ps-pw/2;
 ctx.fillRect(drawX,py*ps,ps,ps);
 }
 ctx.globalAlpha=1;
 ctx.restore();
+// Held weapon rendering
+if(playerWeapons.length>0){
+const mainWep=playerWeapons[0];
+const wepX=player.facing>=0?12:-12;
+const atkT=playerAtkAnim/0.2; // 1→0 during attack
+const atkSwing=atkT>0?Math.sin(atkT*Math.PI)*0.8:0;
+ctx.save();ctx.translate(player.x+wepX,player.y-4);
+if(player.facing<0)ctx.scale(-1,1);
+const baseRot=-0.3+atkSwing*1.2; // idle tilt + attack swing
+ctx.rotate(baseRot);
+if(mainWep==='sword'){
+// Pixel sword
+ctx.fillStyle='#888';ctx.fillRect(-1,-14,2,10);// blade
+ctx.fillStyle='#aaf';ctx.fillRect(-1,-16,2,4);// tip
+ctx.fillStyle='#ddd';ctx.fillRect(0,-12,1,6);// highlight
+ctx.fillStyle='#654';ctx.fillRect(-2,-4,4,3);// guard
+ctx.fillStyle='#432';ctx.fillRect(-1,-1,2,5);// handle
+}else if(mainWep==='bow'){
+// Bow
+ctx.strokeStyle='#a86';ctx.lineWidth=2;
+ctx.beginPath();ctx.arc(0,-6,10,Math.PI*0.3,Math.PI*1.7);ctx.stroke();
+ctx.strokeStyle='#ddd';ctx.lineWidth=1;
+ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(0,4);ctx.stroke();// string
+if(atkT>0){// arrow drawn
+ctx.fillStyle='#6b4';ctx.fillRect(-1,-18,2,8);}
+}else if(mainWep==='gun'){
+// Pistol
+ctx.fillStyle='#555';ctx.fillRect(-1,-8,6,3);// barrel
+ctx.fillStyle='#444';ctx.fillRect(-1,-5,4,6);// grip
+ctx.fillStyle='#666';ctx.fillRect(4,-7,2,2);// muzzle
+if(atkT>0){ctx.fillStyle='#ff0';ctx.fillRect(5,-9,3,2);}// muzzle flash
+}else if(mainWep==='projectile'){
+// Crossbow/wand
+ctx.fillStyle='#a86';ctx.fillRect(-1,-12,2,14);
+ctx.fillStyle='#ff0';ctx.fillRect(-2,-14,4,3);
+if(atkT>0){ctx.globalAlpha=atkT;ctx.fillStyle='#ff0';ctx.fillRect(-3,-16,6,2);ctx.globalAlpha=1;}
+}else if(mainWep==='lightning'){
+// Magic staff
+ctx.fillStyle='#864';ctx.fillRect(-1,-12,2,14);
+ctx.fillStyle='#ff8';ctx.fillRect(-2,-14,4,3);
+if(atkT>0){ctx.globalAlpha=atkT;ctx.fillStyle='#ff8';ctx.fillRect(-3,-16,6,2);ctx.globalAlpha=1;}
+}else if(mainWep==='aura'||mainWep==='frost'){
+// Prayer beads / ice staff
+ctx.fillStyle='#a86';ctx.fillRect(-1,-10,2,12);// shaft
+const beadCol=mainWep==='frost'?'#8ef':'#4e4';
+for(let bi=0;bi<3;bi++){ctx.fillStyle=beadCol;ctx.fillRect(-2,-12+bi*3,4,2);}
+if(atkT>0){ctx.globalAlpha=atkT*0.5;ctx.fillStyle=beadCol;
+ctx.beginPath();ctx.arc(0,-8,6,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+}else if(mainWep==='orbit'||mainWep==='boomerang'){
+// Spellbook
+ctx.fillStyle='#448';ctx.fillRect(-4,-8,8,10);// cover
+ctx.fillStyle='#88f';ctx.fillRect(-3,-7,6,8);// pages
+ctx.fillStyle='#aaf';ctx.fillRect(-2,-5,1,4);// spine
+if(atkT>0){// page glow
+ctx.globalAlpha=atkT*0.4;ctx.fillStyle='#88f';
+ctx.fillRect(-6,-10,12,3);ctx.globalAlpha=1;}
+}else if(mainWep==='firewall'||mainWep==='landmine'){
+// Torch / bomb tool
+ctx.fillStyle='#654';ctx.fillRect(-1,-10,2,12);
+const tipCol=mainWep==='firewall'?'#f80':'#f44';
+ctx.fillStyle=tipCol;ctx.fillRect(-2,-12,4,3);
+if(atkT>0){ctx.fillStyle='#ff0';ctx.fillRect(-3,-14,6,2);}
+}
+ctx.restore();
+}
 }
 
 // Particles
@@ -5050,13 +5433,20 @@ const c=canvas.getContext('2d');
 const w=canvas.width,h=canvas.height;
 c.clearRect(0,0,w,h);
 const cx=w/2,cy=h/2;
-if(key==='laserBeam'){
-// Red laser beam across
-const lx=((t*100)%w);
-c.fillStyle='rgba(255,0,0,0.15)';c.fillRect(0,cy-6,w,12);
-c.fillStyle='rgba(255,100,100,0.3)';c.fillRect(0,cy-3,w,6);
-c.fillStyle='#f44';c.fillRect(0,cy-1,w,2);
-c.fillStyle='#fff';c.fillRect(lx,cy,3,1);
+if(key==='holyBlade'){
+// Sword slash + projectile wave
+const sa2=t*3;
+const sr2=14;
+c.strokeStyle='#aaf';c.lineWidth=2;c.globalAlpha=0.6;
+c.beginPath();c.arc(cx-8,cy,sr2,sa2-Math.PI/2,sa2+Math.PI/2);c.stroke();
+c.globalAlpha=1;
+// Slash projectile flying right
+const px=cx+((t*80)%40);
+c.fillStyle='#aaf';c.fillRect(px,cy-2,8,4);
+c.globalAlpha=0.3;c.fillRect(px-6,cy-1,6,2);
+c.globalAlpha=1;
+c.fillStyle='#4af';c.fillRect(cx-10,cy-2,4,4);
+c.fillStyle='#e55';c.fillRect(w-14,cy-3,6,6);
 }else if(key==='lifeStorm'){
 const pr=12+Math.sin(t*3)*3;
 c.strokeStyle='#0f4';c.lineWidth=2;c.globalAlpha=0.5;

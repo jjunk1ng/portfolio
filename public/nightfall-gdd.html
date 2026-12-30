@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NIGHTFALL - 게임 기획문서 (GDD) v3.0</title>
+<title>NIGHTFALL - 게임 기획문서 (GDD) v3.1</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0a0a1a;--surface:#111;--surface2:#1a1a2e;--border:#2a2a3e;--text:#e0e0e0;--text2:#888;--accent:#ff0;--accent2:#f84;--red:#e44;--green:#4f8;--blue:#4af;--purple:#c6f}
@@ -58,6 +58,7 @@ tr:nth-child(even) td{background:rgba(255,255,255,0.02)}
 .tag.evo{background:rgba(255,215,0,0.2);color:#ffd700;border:1px solid rgba(255,215,0,0.4)}
 .tag.v2{background:rgba(255,100,50,0.15);color:#f84;border:1px solid rgba(255,100,50,0.4);font-size:9px;vertical-align:middle;margin-left:8px;letter-spacing:0.5px}
 .tag.v3{background:rgba(0,220,180,0.15);color:#0db;border:1px solid rgba(0,220,180,0.4);font-size:9px;vertical-align:middle;margin-left:8px;letter-spacing:0.5px}
+.tag.v31{background:rgba(255,200,50,0.15);color:#fc3;border:1px solid rgba(255,200,50,0.4);font-size:9px;vertical-align:middle;margin-left:8px;letter-spacing:0.5px}
 
 .flow{display:flex;align-items:center;gap:12px;margin:12px 0;flex-wrap:wrap}
 .flow .step{background:var(--surface);border:1px solid var(--border);padding:8px 14px;border-radius:4px;font-size:13px}
@@ -103,7 +104,7 @@ th,td{padding:8px 10px;min-width:60px}
 <!-- HEADER -->
 <div class="doc-header">
 <h1>NIGHTFALL</h1>
-<div class="subtitle">GAME DESIGN DOCUMENT (GDD) v3.0</div>
+<div class="subtitle">GAME DESIGN DOCUMENT (GDD) v3.1</div>
 <div class="meta">
 <span>장르: 로그라이크 서바이벌</span>
 <span>플랫폼: Web (PC + Mobile)</span>
@@ -118,22 +119,22 @@ th,td{padding:8px 10px;min-width:60px}
 <ol>
 <li><a href="#s1">게임 개요</a></li>
 <li><a href="#s2">핵심 게임플레이 루프</a></li>
-<li><a href="#s3">캐릭터 시스템</a></li>
-<li><a href="#s4">무기 시스템</a> <span class="tag v3">v3.0</span></li>
-<li><a href="#s5">무기 진화 시스템</a> <span class="tag v2">v2.0</span> <span class="tag v3">v3.0</span></li>
-<li><a href="#s6">보조무기 시스템 (시너지)</a> <span class="tag v3">v3.0</span></li>
+<li><a href="#s3">캐릭터 시스템</a> <span class="tag v31">v3.1</span></li>
+<li><a href="#s4">무기 시스템</a> <span class="tag v3">v3.0</span> <span class="tag v31">v3.1</span></li>
+<li><a href="#s5">무기 진화 시스템</a> <span class="tag v2">v2.0</span> <span class="tag v3">v3.0</span> <span class="tag v31">v3.1</span></li>
+<li><a href="#s6">보조무기 시스템 (시너지)</a> <span class="tag v3">v3.0</span> <span class="tag v31">v3.1</span></li>
 <li><a href="#s7">패시브 시스템</a></li>
 <li><a href="#s8">적 시스템</a> <span class="tag v2">v2.0</span> <span class="tag v3">v3.0</span></li>
 <li><a href="#s9">보스 시스템</a> <span class="tag v3">v3.0</span></li>
 <li><a href="#s10">스테이지 시스템</a> <span class="tag v2">v2.0</span></li>
 <li><a href="#s11">맵 시스템</a> <span class="tag v3">v3.0</span></li>
 <li><a href="#s12">아이템 시스템</a></li>
-<li><a href="#s13">레벨업 & UI/UX</a> <span class="tag v3">v3.0</span></li>
+<li><a href="#s13">레벨업 & UI/UX</a> <span class="tag v3">v3.0</span> <span class="tag v31">v3.1</span></li>
 <li><a href="#s14">도감 시스템</a> <span class="tag v2">v2.0</span> <span class="tag v3">v3.0</span></li>
 <li><a href="#s15">업적 시스템</a> <span class="tag v2">v2.0</span></li>
-<li><a href="#s16">비주얼 & 아트 디렉션</a> <span class="tag v3">v3.0</span></li>
-<li><a href="#s17">모바일 대응</a> <span class="tag v3">v3.0</span></li>
-<li><a href="#s18">밸런스 설계</a> <span class="tag v3">v3.0</span></li>
+<li><a href="#s16">비주얼 & 아트 디렉션</a> <span class="tag v3">v3.0</span> <span class="tag v31">v3.1</span></li>
+<li><a href="#s17">모바일 대응</a> <span class="tag v3">v3.0</span> <span class="tag v31">v3.1</span></li>
+<li><a href="#s18">밸런스 설계</a> <span class="tag v3">v3.0</span> <span class="tag v31">v3.1</span></li>
 <li><a href="#s19">개발 히스토리</a></li>
 </ol>
 </div>
@@ -152,11 +153,11 @@ th,td{padding:8px 10px;min-width:60px}
 
 <h3>1-2. 핵심 특징</h3>
 <ul>
-<li><strong>자동 공격</strong> — 무기가 자동으로 발사되며, 플레이어는 이동에만 집중</li>
+<li><strong>방향 공격</strong> — 무기가 WASD 방향으로 발사되며, 조준과 이동을 동시에<span class="tag v31">v3.1</span></li>
 <li><strong>빌드 성장</strong> — 레벨업마다 무기/패시브를 선택하여 나만의 빌드 구축</li>
 <li><strong>캐릭터별 시너지</strong> — 4개 직업 × 고유 보조무기 조합으로 차별화된 플레이</li>
 <li><strong>스테이지 시스템</strong> — 4개 고유 스테이지, 각기 다른 환경 효과와 난이도</li>
-<li><strong>무기 진화</strong> — 무기 Lv5 + 패시브 Lv5 조합으로 8종 진화 무기 해금</li>
+<li><strong>무기 진화</strong> — 무기 Lv5 + 패시브 Lv5 조합으로 10종 진화 무기 해금<span class="tag v31">v3.1</span></li>
 <li><strong>업적 & 도감</strong> — 15개 업적 달성, 진화 족보 수집, 스테이지 해금 연동</li>
 <li><strong>테라리아 인스파이어드 아트</strong> — 테라리아풍 픽셀아트 비주얼과 NIGHTFALL 테마의 황혼 배경<span class="tag v3">v3.0</span></li>
 <li><strong>크로스 플랫폼</strong> — PC(키보드) + 모바일(터치 조이스틱) 동시 지원</li>
@@ -215,57 +216,116 @@ th,td{padding:8px 10px;min-width:60px}
 
 <!-- 3. 캐릭터 시스템 -->
 <div class="section" id="s3">
-<h2>3. 캐릭터 시스템</h2>
+<h2>3. 캐릭터 시스템<span class="tag v31">v3.1</span></h2>
 
 <h3>3-1. 설계 원칙</h3>
 <p>각 캐릭터는 <strong>시작 무기 1개 + 고유 패시브 1개</strong>를 보유하여, 초반 플레이 전략이 직업에 따라 자연스럽게 달라집니다. 보조무기 시너지를 통해 직업 정체성을 더욱 강화합니다.</p>
+
+<div class="highlight blue">
+<div class="label">v3.1 캐릭터 오버홀</div>
+<p>기존 판타지 직업명이 현대적/액션 지향 이름으로 전면 변경되었습니다. 모든 캐릭터 스프라이트가 24-wide 기준으로 재디자인되었습니다 (상세 인체 비율 적용).</p>
+</div>
 
 <h3>3-2. 캐릭터 목록</h3>
 <table>
 <tr><th>캐릭터</th><th>시작 무기</th><th>고유 패시브</th><th>보조무기 (시너지)</th><th>HP</th><th>속도</th><th>플레이 스타일</th></tr>
 <tr>
-<td style="color:var(--blue)"><strong>🛡️ 기사</strong></td>
-<td>투사체</td>
-<td>받는 데미지 -30%</td>
+<td>
+<div style="display:inline-flex;gap:1px;margin-right:8px;vertical-align:middle">
+<div style="width:4px;height:10px;background:#89f"></div>
+<div style="width:4px;height:14px;background:#68d"></div>
+<div style="width:4px;height:16px;background:#cde"></div>
+<div style="width:4px;height:14px;background:#68d"></div>
+<div style="width:4px;height:10px;background:#89f"></div>
+</div>
+<strong style="color:#89f">⚔️ 블레이드</strong>
+</td>
+<td>검술<span class="tag v31">v3.1</span></td>
+<td>방어력 +25%</td>
 <td>방패 충격</td>
 <td>120</td><td>200</td>
-<td>안정형 입문 캐릭터. 원거리 주력 + 근접 보완</td>
+<td>근접 검사. 검술 멀티히트 + 방패 충격</td>
 </tr>
 <tr>
-<td style="color:var(--purple)"><strong>🔮 마법사</strong></td>
-<td>번개</td>
-<td>경험치 +20%</td>
-<td>마법진</td>
-<td>80</td><td>210</td>
-<td>빠른 성장, 후반 강세. 번개로 유도 + 장판 처리</td>
-</tr>
-<tr>
-<td style="color:var(--accent2)"><strong>👊 수도승</strong></td>
-<td>오라</td>
-<td>이동속도 +20%</td>
-<td>연타</td>
-<td>90</td><td>240</td>
-<td>근접 회피형. 오라 + 연타로 근접 극대화</td>
-</tr>
-<tr>
-<td style="color:var(--green)"><strong>🌀 소환사</strong></td>
-<td>회전체</td>
-<td>자석 범위 2배</td>
+<td>
+<div style="display:inline-flex;gap:1px;margin-right:8px;vertical-align:middle">
+<div style="width:4px;height:10px;background:#6a4"></div>
+<div style="width:4px;height:14px;background:#5a3"></div>
+<div style="width:4px;height:16px;background:#8c6"></div>
+<div style="width:4px;height:14px;background:#5a3"></div>
+<div style="width:4px;height:10px;background:#6a4"></div>
+</div>
+<strong style="color:#6a4">🏹 레인저</strong>
+</td>
+<td>활<span class="tag v31">v3.1</span></td>
+<td>경험치 +15%</td>
 <td>소환수</td>
-<td>90</td><td>200</td>
-<td>수집형. 회전체 + 소환수로 넓은 견제</td>
+<td>90</td><td>210</td>
+<td>원거리 관통. 활로 관통 + 소환수 견제</td>
+</tr>
+<tr>
+<td>
+<div style="display:inline-flex;gap:1px;margin-right:8px;vertical-align:middle">
+<div style="width:4px;height:10px;background:#666"></div>
+<div style="width:4px;height:14px;background:#555"></div>
+<div style="width:4px;height:16px;background:#888"></div>
+<div style="width:4px;height:14px;background:#555"></div>
+<div style="width:4px;height:10px;background:#666"></div>
+</div>
+<strong style="color:#aaa">🔫 리퍼</strong>
+</td>
+<td>총<span class="tag v31">v3.1</span></td>
+<td>이동속도 +20%</td>
+<td>덫<span class="tag v31">v3.1</span></td>
+<td>90</td><td>240</td>
+<td>고속 연사형. 총 연사 + 덫 설치</td>
+</tr>
+<tr>
+<td>
+<div style="display:inline-flex;gap:1px;margin-right:8px;vertical-align:middle">
+<div style="width:4px;height:10px;background:#a6f"></div>
+<div style="width:4px;height:14px;background:#86d"></div>
+<div style="width:4px;height:16px;background:#c8f"></div>
+<div style="width:4px;height:14px;background:#86d"></div>
+<div style="width:4px;height:10px;background:#a6f"></div>
+</div>
+<strong style="color:#c8f">🔮 소서러</strong>
+</td>
+<td>번개</td>
+<td>자석 범위 2배</td>
+<td>독웅덩이<span class="tag v31">v3.1</span></td>
+<td>80</td><td>200</td>
+<td>수집형 마법사. 번개 방향 콘 + 독웅덩이</td>
 </tr>
 </table>
 
-<h3>3-3. 비주얼</h3>
-<p>각 캐릭터는 <strong>16×20 픽셀아트 스프라이트</strong>로 렌더링됩니다. 직업별 고유 실루엣을 갖습니다:</p>
+<h3>3-3. v3.1 캐릭터 명칭 변경 대조표</h3>
+<table>
+<tr><th>기존 (v3.0)</th><th>→</th><th>신규 (v3.1)</th><th>무기 변경</th></tr>
+<tr><td>🛡️ 기사 (Knight)</td><td>→</td><td>⚔️ 블레이드 (Blade)</td><td>투사체 → 검술</td></tr>
+<tr><td>🔮 마법사 (Mage)</td><td>→</td><td>🏹 레인저 (Ranger)</td><td>번개 → 활</td></tr>
+<tr><td>👊 수도승 (Monk)</td><td>→</td><td>🔫 리퍼 (Reaper)</td><td>오라 → 총</td></tr>
+<tr><td>🌀 소환사 (Summoner)</td><td>→</td><td>🔮 소서러 (Sorcerer)</td><td>회전체 → 번개</td></tr>
+</table>
+
+<h3>3-4. 비주얼</h3>
+<p>각 캐릭터는 <strong>24-wide 픽셀아트 스프라이트</strong>로 렌더링됩니다. v3.1에서 레퍼런스 기반으로 전면 재디자인, 상세한 인체 해부학 비율이 적용되었습니다.<span class="tag v31">v3.1</span></p>
 <ul>
-<li><strong>기사</strong>: 빨간 깃털 투구 + 바이저 + 풀 갑옷 + 오른쪽 방패</li>
-<li><strong>마법사</strong>: 별 장식 뾰족 모자 + 긴 보라 로브 + 지팡이 (끝에 빛나는 오브)</li>
-<li><strong>수도승</strong>: 빨간 머리띠 (양쪽 휘날림) + 맨살 상체 + 주먹 전투 자세</li>
-<li><strong>소환사</strong>: 깊은 후드 + 긴 망토 + 사방에 떠다니는 청록 오브</li>
+<li><div style="display:inline-block;width:8px;height:8px;background:#89f;margin-right:4px;vertical-align:middle"></div><strong>블레이드</strong>: 갑옷 기사, 대검을 든 전사 — 금속 갑옷 + 망토</li>
+<li><div style="display:inline-block;width:8px;height:8px;background:#6a4;margin-right:4px;vertical-align:middle"></div><strong>레인저</strong>: 녹색 후드 궁수, 활을 쥔 자세 — 가죽 갑옷 + 화살통</li>
+<li><div style="display:inline-block;width:8px;height:8px;background:#888;margin-right:4px;vertical-align:middle"></div><strong>리퍼</strong>: 어두운 코트의 총잡이, 쌍권총 — 긴 코트 + 모자</li>
+<li><div style="display:inline-block;width:8px;height:8px;background:#c8f;margin-right:4px;vertical-align:middle"></div><strong>소서러</strong>: 보라빛 로브 마법사, 번개 오라 — 뾰족 모자 + 지팡이</li>
 </ul>
 <p>캐릭터는 이동 시 idle/walk 프레임이 0.15초 간격으로 전환되며, 좌우 방향에 따라 스프라이트가 반전됩니다.</p>
+
+<h3>3-5. 무기 소지 비주얼<span class="tag v31">v3.1</span></h3>
+<p>각 캐릭터가 장착한 첫 번째 무기를 시각적으로 들고 있습니다. 공격 시 무기별 고유 애니메이션이 재생됩니다:</p>
+<ul>
+<li><strong>검술</strong>: 검 스윙 모션 (좌우 반전)</li>
+<li><strong>활</strong>: 시위 당기는 모션 + 발사 플래시</li>
+<li><strong>총</strong>: 총구 발사 플래시 + 반동</li>
+<li><strong>번개</strong>: 손끝 전기 스파크</li>
+</ul>
 </div>
 
 <!-- 4. 무기 시스템 -->
@@ -273,11 +333,52 @@ th,td{padding:8px 10px;min-width:60px}
 <h2>4. 무기 시스템</h2>
 
 <h3>4-1. 설계 원칙</h3>
-<p>모든 무기는 자동 발동이며, 최대 Lv5까지 강화 가능합니다. 레벨이 오를수록 색상·이펙트가 시각적으로 변화하여 성장을 체감할 수 있습니다. 총 <strong>8종</strong>의 주무기가 존재합니다.</p>
+<p>모든 무기는 <strong>WASD 방향으로 발사</strong>되며 (v3.1 변경), 최대 Lv5까지 강화 가능합니다. 레벨이 오를수록 색상·이펙트가 시각적으로 변화하여 성장을 체감할 수 있습니다. 총 <strong>10종</strong>의 주무기가 존재합니다.<span class="tag v31">v3.1</span></p>
 
-<h3>4-2. 기본 무기 (4종)</h3>
+<div class="highlight blue">
+<div class="label">v3.1 방향 공격 시스템</div>
+<p>기존 자동 타겟 방식에서 <strong>WASD 방향 발사</strong>로 전환. 모든 무기가 플레이어가 바라보는 방향으로 발사됩니다. 번개도 랜덤 타겟이 아닌 방향 콘 + 위에서 떨어지는 번개로 변경되었습니다.</p>
+</div>
 
-<h4>⚔️ 투사체</h4>
+<h3>4-2. 기본 무기 (6종)</h3>
+
+<h4>⚔️ 검술 (Sword)<span class="tag v31">v3.1</span></h4>
+<p>바라보는 방향으로 검을 휘두르는 근접 멀티히트 무기. 블레이드 시작 무기.</p>
+<table>
+<tr><th>레벨</th><th>데미지</th><th>쿨다운</th><th>히트</th><th>범위</th><th>시각 효과</th></tr>
+<tr><td>Lv1</td><td>25</td><td>1.0s</td><td>1</td><td>60</td><td>은색 검기</td></tr>
+<tr><td>Lv2</td><td>30</td><td>1.0s</td><td>1</td><td>70</td><td>밝은 은색</td></tr>
+<tr><td>Lv3</td><td>35</td><td>0.8s</td><td>2</td><td>70</td><td>청백 + 잔상 트레일</td></tr>
+<tr><td>Lv4</td><td>40</td><td>0.8s</td><td>2</td><td>80</td><td>파랑 + 외곽 글로우</td></tr>
+<tr><td>Lv5</td><td>50</td><td>0.8s</td><td>3</td><td>90</td><td>금색 + 검기 파티클</td></tr>
+</table>
+<p style="font-size:12px;color:var(--text2)">DPS: 25 (Lv1 기준, 멀티히트 포함 시 상승)</p>
+
+<h4>🏹 활 (Bow)<span class="tag v31">v3.1</span></h4>
+<p>바라보는 방향으로 화살을 발사하는 관통 원거리 무기. 레인저 시작 무기.</p>
+<table>
+<tr><th>레벨</th><th>데미지</th><th>쿨다운</th><th>관통</th><th>발수</th><th>시각 효과</th></tr>
+<tr><td>Lv1</td><td>30</td><td>0.8s</td><td>기본 관통</td><td>1</td><td>갈색 화살</td></tr>
+<tr><td>Lv2</td><td>38</td><td>0.8s</td><td>기본 관통</td><td>1</td><td>밝은 갈색</td></tr>
+<tr><td>Lv3</td><td>45</td><td>0.7s</td><td>기본 관통</td><td>2</td><td>녹색 + 트레일</td></tr>
+<tr><td>Lv4</td><td>52</td><td>0.7s</td><td>기본 관통</td><td>2</td><td>청록 + 글로우</td></tr>
+<tr><td>Lv5</td><td>60</td><td>0.7s</td><td>기본 관통</td><td>3 부채꼴</td><td>금색 + 궤적 파티클</td></tr>
+</table>
+<p style="font-size:12px;color:var(--text2)">DPS: 37.5 (Lv1 기준). 기본 관통, Lv5에서 3발 부채꼴 발사. _hitList 추적으로 중복 판정 방지.</p>
+
+<h4>🔫 총 (Gun)<span class="tag v31">v3.1</span></h4>
+<p>바라보는 방향으로 고속 연사하는 무기. 리퍼 시작 무기.</p>
+<table>
+<tr><th>레벨</th><th>데미지</th><th>쿨다운</th><th>관통</th><th>발수</th><th>시각 효과</th></tr>
+<tr><td>Lv1</td><td>10</td><td>0.4s</td><td>-</td><td>1</td><td>황동 탄환</td></tr>
+<tr><td>Lv2</td><td>13</td><td>0.4s</td><td>-</td><td>1</td><td>밝은 황동</td></tr>
+<tr><td>Lv3</td><td>16</td><td>0.35s</td><td>-</td><td>1</td><td>은색 + 연기 트레일</td></tr>
+<tr><td>Lv4</td><td>20</td><td>0.35s</td><td>-</td><td>2</td><td>빨강 + 화염 트레일</td></tr>
+<tr><td>Lv5</td><td>25</td><td>0.3s</td><td>-</td><td>3 산탄</td><td>금색 + 폭발 글로우</td></tr>
+</table>
+<p style="font-size:12px;color:var(--text2)">DPS: 25 (Lv1 기준). 고속 연사, Lv5에서 3발 산탄.</p>
+
+<h4>⚔️ 투사체 (기존)</h4>
 <p>가장 가까운 적에게 탄환을 발사하는 기본 원거리 무기.</p>
 <table>
 <tr><th>레벨</th><th>데미지</th><th>쿨다운</th><th>관통</th><th>발수</th><th>시각 효과</th></tr>
@@ -311,7 +412,7 @@ th,td{padding:8px 10px;min-width:60px}
 </table>
 
 <h4>⚡ 번개</h4>
-<p>HP가 낮은 적을 우선 타격하는 마무리 특화 무기.</p>
+<p>바라보는 방향으로 번개 콘을 발사하는 마법 무기. v3.1에서 랜덤 타겟 → 방향 콘 + 위에서 떨어지는 번개로 변경.<span class="tag v31">v3.1</span></p>
 <table>
 <tr><th>레벨</th><th>데미지</th><th>쿨다운</th><th>타격수</th><th>시각 효과</th></tr>
 <tr><td>Lv1</td><td>35</td><td>1.5s</td><td>1</td><td>노란 번개</td></tr>
@@ -380,11 +481,56 @@ th,td{padding:8px 10px;min-width:60px}
 <tr><td><strong>부메랑</strong></td><td>회전 사각형</td><td>곡선 칼날 + 잔상(afterimage)</td></tr>
 <tr><td><strong>지뢰</strong></td><td>점멸 원형</td><td>도화선 달린 폭탄 + 링 폭발 이펙트</td></tr>
 </table>
+
+<h3>4-5. DPS 비교 차트 (Lv1 기준)<span class="tag v31">v3.1</span></h3>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:16px 20px;margin:16px 0">
+<div style="display:flex;align-items:center;gap:8px;margin:6px 0">
+<span style="width:60px;font-size:11px;color:#89f">⚔️ 검술</span>
+<div style="height:14px;background:linear-gradient(90deg,#89f,#68d);width:167px;border-radius:2px"></div>
+<span style="font-size:10px;color:var(--text2)">25 DPS</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;margin:6px 0">
+<span style="width:60px;font-size:11px;color:#6a4">🏹 활</span>
+<div style="height:14px;background:linear-gradient(90deg,#6a4,#4c2);width:250px;border-radius:2px"></div>
+<span style="font-size:10px;color:var(--text2)">37.5 DPS ★</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;margin:6px 0">
+<span style="width:60px;font-size:11px;color:#aaa">🔫 총</span>
+<div style="height:14px;background:linear-gradient(90deg,#aaa,#777);width:167px;border-radius:2px"></div>
+<span style="font-size:10px;color:var(--text2)">25 DPS</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;margin:6px 0">
+<span style="width:60px;font-size:11px;color:#ff0">⚡ 번개</span>
+<div style="height:14px;background:linear-gradient(90deg,#ff0,#cc0);width:153px;border-radius:2px"></div>
+<span style="font-size:10px;color:var(--text2)">23 DPS</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;margin:6px 0">
+<span style="width:60px;font-size:11px;color:#f84">🔥 투사체</span>
+<div style="height:14px;background:linear-gradient(90deg,#f84,#c62);width:133px;border-radius:2px"></div>
+<span style="font-size:10px;color:var(--text2)">20 DPS</span>
+</div>
+<p style="font-size:10px;color:var(--text2);margin-top:12px;margin-bottom:0">※ 멀티히트/관통 미반영 순수 DPS 기준. 활은 기본 관통으로 실질 DPS가 더 높음.</p>
+</div>
+
+<h3>4-6. 투사체 비주얼<span class="tag v31">v3.1</span></h3>
+<table>
+<tr><th>투사체</th><th>비주얼 구성</th><th>트레일</th></tr>
+<tr>
+<td><div style="display:inline-block;width:8px;height:8px;background:#6a4;margin-right:4px;vertical-align:middle"></div><strong>화살 (Arrow)</strong></td>
+<td>갈색 화살대(shaft) + 삼각 화살촉(arrowhead) + 깃(fletching)</td>
+<td>녹색 잔상 트레일</td>
+</tr>
+<tr>
+<td><div style="display:inline-block;width:8px;height:8px;background:#ca8;margin-right:4px;vertical-align:middle"></div><strong>탄환 (Bullet)</strong></td>
+<td>황동 탄체(brass body) + 은색 탄두(silver tip)</td>
+<td>화염 트레일 + 연기 파티클</td>
+</tr>
+</table>
 </div>
 
 <!-- 5. 무기 진화 시스템 -->
 <div class="section" id="s5">
-<h2>5. 무기 진화 시스템<span class="tag v2">v2.0</span></h2>
+<h2>5. 무기 진화 시스템<span class="tag v2">v2.0</span><span class="tag v31">v3.1</span></h2>
 
 <h3>5-1. 진화 개념</h3>
 <p>무기가 Lv5에 도달하고, 대응하는 패시브도 Lv5에 도달하면 <strong>진화(Evolution)</strong>가 가능해집니다. 다음 레벨업 시 진화 카드가 선택지에 등장하며, 선택하면 기존 무기가 상위 형태로 변환됩니다.</p>
@@ -394,7 +540,7 @@ th,td{padding:8px 10px;min-width:60px}
 <p><strong>무기 Lv5 + 대응 패시브 Lv5</strong> = 진화 카드 등장. 진화는 1회성이며 되돌릴 수 없습니다.</p>
 </div>
 
-<h3>5-2. 진화 목록 (8종)</h3>
+<h3>5-2. 진화 목록 (10종)</h3>
 <table>
 <tr><th>무기</th><th>+ 패시브</th><th>진화 이름</th><th>진화 효과</th></tr>
 <tr>
@@ -445,9 +591,39 @@ th,td{padding:8px 10px;min-width:60px}
 <td><span class="tag evo">확산 폭탄 (clusterBomb)</span></td>
 <td>폭발 시 미니 지뢰 4개 추가 생성. 연쇄 폭발</td>
 </tr>
+<tr style="background:rgba(255,200,50,0.05)">
+<td><span class="tag weapon">활</span><span class="tag v31">v3.1</span></td>
+<td><span class="tag passive">공격속도</span></td>
+<td><span class="tag evo">폭풍의 화살 (stormArrow)</span></td>
+<td>화살이 바람을 두르며 발사. 관통 시 적을 뒤로 밀어내고 연쇄 번개 발생</td>
+</tr>
+<tr style="background:rgba(255,200,50,0.05)">
+<td><span class="tag weapon">총</span><span class="tag v31">v3.1</span></td>
+<td><span class="tag passive">공격력</span></td>
+<td><span class="tag evo">죽음의 탄환 (deathBullet)</span></td>
+<td>탄환이 관통+폭발. 적 사망 시 주변에 파편 데미지</td>
+</tr>
 </table>
 
-<h3>5-3. 진화 상세 설명<span class="tag v3">v3.0</span></h3>
+<h3>5-3. v3.1 신규 진화 레시피 비주얼</h3>
+<div style="margin:16px 0">
+<div style="display:flex;align-items:center;gap:6px;margin:8px 0;flex-wrap:wrap">
+<span style="background:#6a4;padding:3px 8px;border-radius:3px;font-size:11px;color:#fff">🏹 활 Lv5</span>
+<span style="color:var(--accent);font-size:16px">+</span>
+<span style="background:#4f8;padding:3px 8px;border-radius:3px;font-size:11px;color:#000">↑ 공격속도 Lv5</span>
+<span style="color:var(--accent);font-size:16px">→</span>
+<span style="background:linear-gradient(135deg,#6a4,#4af);padding:3px 8px;border-radius:3px;font-size:11px;color:#fff">★ 폭풍의 화살</span>
+</div>
+<div style="display:flex;align-items:center;gap:6px;margin:8px 0;flex-wrap:wrap">
+<span style="background:#888;padding:3px 8px;border-radius:3px;font-size:11px;color:#fff">🔫 총 Lv5</span>
+<span style="color:var(--accent);font-size:16px">+</span>
+<span style="background:#f84;padding:3px 8px;border-radius:3px;font-size:11px;color:#fff">✦ 공격력 Lv5</span>
+<span style="color:var(--accent);font-size:16px">→</span>
+<span style="background:linear-gradient(135deg,#888,#e44);padding:3px 8px;border-radius:3px;font-size:11px;color:#fff">★ 죽음의 탄환</span>
+</div>
+</div>
+
+<h3>5-4. 진화 상세 설명<span class="tag v3">v3.0</span></h3>
 <p>각 진화 무기의 세부 메커니즘이 도감에서 확인 가능하며, 애니메이션 미리보기와 상세 설명이 제공됩니다.</p>
 <table>
 <tr><th>진화 무기</th><th>상세 메커니즘 (detail)</th></tr>
@@ -459,9 +635,11 @@ th,td{padding:8px 10px;min-width:60px}
 <tr><td><span class="tag evo">절대영도</span></td><td>빙결 확률 50%로 상승, 범위 2배. 빙결된 적은 3초간 완전 정지 + 얼음 오버레이. 빙결 중 받는 데미지 +30%</td></tr>
 <tr><td><span class="tag evo">회전 대검</span></td><td>부메랑이 플레이어 주위를 영구 공전. 반경 150px, 공전 속도 증가. 접촉한 모든 적에게 지속 관통 데미지</td></tr>
 <tr><td><span class="tag evo">확산 폭탄</span></td><td>폭발 시 미니 지뢰 4개를 사방에 추가 생성. 미니 지뢰 데미지는 원본의 40%. 연쇄 생성은 1회로 제한</td></tr>
+<tr style="background:rgba(255,200,50,0.05)"><td><span class="tag evo">폭풍의 화살</span><span class="tag v31">v3.1</span></td><td>화살 발사 시 바람 오라 추가. 관통한 적에게 넉백 + 20% 확률로 연쇄 번개 발동. 발사 속도 50% 증가</td></tr>
+<tr style="background:rgba(255,200,50,0.05)"><td><span class="tag evo">죽음의 탄환</span><span class="tag v31">v3.1</span></td><td>탄환이 적 관통 시 폭발 (반경 40px). 적 사망 시 파편 4개 생성 (원본 dmg의 30%). 파편은 재폭발하지 않음</td></tr>
 </table>
 
-<h3>5-4. 진화 UI</h3>
+<h3>5-5. 진화 UI</h3>
 <ul>
 <li><strong>진화 카드</strong>: 금색 테두리 + 무지개빛 반짝임(rainbow shimmer) 애니메이션</li>
 <li>카드 내 "진화" 뱃지 표시, 기존 무기 → 진화 무기 변환 미리보기</li>
@@ -486,48 +664,60 @@ th,td{padding:8px 10px;min-width:60px}
 </ul>
 </div>
 
-<h3>6-2. 보조무기 목록</h3>
+<h3>6-2. 보조무기 목록<span class="tag v31">v3.1</span></h3>
+
+<div class="highlight red">
+<div class="label">v3.1 보조무기 오버홀</div>
+<p>공용 보조무기(마법진, 연타) 제거. 각 캐릭터 전용 보조무기 4종으로 재구성. 모든 보조무기가 캐릭터 1:1 매칭.</p>
+</div>
 
 <table>
 <tr><th>보조무기</th><th>시너지 캐릭터</th><th>메커니즘</th><th>Lv1 스펙</th><th>Lv5 스펙</th></tr>
 <tr>
 <td><span class="tag sub">🛡 방패 충격</span></td>
-<td>기사</td>
+<td><div style="display:inline-block;width:6px;height:6px;background:#89f;margin-right:4px;vertical-align:middle"></div>블레이드</td>
 <td>주기적 근접 넉백 + 데미지</td>
 <td>dmg 12, 범위 50, CD 1.5s</td>
 <td>dmg 40, 범위 90, 스턴 0.3s</td>
 </tr>
 <tr>
-<td><span class="tag sub">🔮 마법진</span></td>
-<td>마법사</td>
-<td>바닥 설치 장판, 틱 데미지</td>
-<td>dmg 8/tick, 반경 60, 1개</td>
-<td>dmg 22/tick, 반경 80, 3개, 둔화 30%</td>
-</tr>
-<tr>
-<td><span class="tag sub">👊 연타</span></td>
-<td>수도승</td>
-<td>가장 가까운 적에게 고속 근접 타격</td>
-<td>dmg 5, 6회/s, 범위 60</td>
-<td>dmg 15, 10회/s, 범위 80, 연쇄</td>
-</tr>
-<tr>
 <td><span class="tag sub">🌀 소환수</span></td>
-<td>소환사</td>
+<td><div style="display:inline-block;width:6px;height:6px;background:#6a4;margin-right:4px;vertical-align:middle"></div>레인저</td>
 <td>정령이 따라다니며 자동 사격</td>
 <td>1체, dmg 10, 1.2회/s</td>
 <td>3체, dmg 25, 1.8회/s</td>
 </tr>
+<tr style="background:rgba(255,200,50,0.05)">
+<td><span class="tag sub">🪤 덫</span><span class="tag v31">v3.1</span></td>
+<td><div style="display:inline-block;width:6px;height:6px;background:#888;margin-right:4px;vertical-align:middle"></div>리퍼</td>
+<td>바닥에 덫 설치, 적이 밟으면 발동 + 속박</td>
+<td>dmg 20, 최대 2개, CD 3s</td>
+<td>dmg 60, 최대 5개, 속박 1.5s</td>
+</tr>
+<tr style="background:rgba(255,200,50,0.05)">
+<td><span class="tag sub">☠ 독웅덩이</span><span class="tag v31">v3.1</span></td>
+<td><div style="display:inline-block;width:6px;height:6px;background:#c8f;margin-right:4px;vertical-align:middle"></div>소서러</td>
+<td>바닥에 독 웅덩이 설치, 접촉한 적에게 틱 데미지</td>
+<td>dmg 6/tick, 반경 50, 1개</td>
+<td>dmg 18/tick, 반경 80, 3개, 둔화 30%</td>
+</tr>
 </table>
 
-<h3>6-3. 보조무기 비주얼 이펙트 추가<span class="tag v3">v3.0</span></h3>
-<p>각 보조무기에 테라리아풍 비주얼 이펙트가 추가되었습니다.</p>
+<div style="margin:12px 0;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:4px">
+<p style="font-size:11px;color:var(--text2);margin:0"><strong>제거된 보조무기:</strong>
+<span style="text-decoration:line-through;color:#666;margin:0 8px">🔮 마법진 (마법사)</span>
+<span style="text-decoration:line-through;color:#666;margin:0 8px">👊 연타 (수도승)</span>
+</p>
+</div>
+
+<h3>6-3. 보조무기 비주얼 이펙트<span class="tag v3">v3.0</span><span class="tag v31">v3.1</span></h3>
+<p>각 보조무기에 테라리아풍 비주얼 이펙트가 적용됩니다.</p>
 <table>
-<tr><th>보조무기</th><th>추가된 비주얼 이펙트</th></tr>
+<tr><th>보조무기</th><th>비주얼 이펙트</th></tr>
 <tr><td><strong>방패 충격</strong></td><td>방패 호(arc) 이펙트 — 반원형 충격파가 전방에 표시</td></tr>
-<tr><td><strong>마법진</strong></td><td>룬 서클 — 바닥에 회전하는 마법 문양 + 글로우 파티클</td></tr>
-<tr><td><strong>연타</strong></td><td>주먹 임팩트 — 타격 지점에 별/충격 이펙트 표시</td></tr>
 <tr><td><strong>소환수</strong></td><td>패밀리어 스프라이트 — 고유 얼굴 스프라이트를 가진 정령 렌더링</td></tr>
+<tr><td><strong>덫</strong><span class="tag v31">v3.1</span></td><td>금속 덫 스프라이트 — 톱니 모양 덫 + 발동 시 스냅 애니메이션</td></tr>
+<tr><td><strong>독웅덩이</strong><span class="tag v31">v3.1</span></td><td>독 연기 파티클 — 보라/녹색 연기가 웅덩이에서 올라옴</td></tr>
 </table>
 </div>
 
@@ -1006,6 +1196,16 @@ th,td{padding:8px 10px;min-width:60px}
 <li>HP/XP 바에 그라데이션 효과 적용</li>
 <li>게임오버 화면에 해골 아트 추가</li>
 </ul>
+
+<h3>13-9. 무기 소지 비주얼 & 공격 애니메이션<span class="tag v31">v3.1</span></h3>
+<p>캐릭터가 장착한 첫 번째 무기를 시각적으로 들고 있으며, 무기 발사 시 공격 애니메이션이 재생됩니다. 장착 무기가 변경되면 비주얼도 자동 업데이트됩니다.</p>
+<table>
+<tr><th>무기</th><th>소지 비주얼</th><th>공격 애니메이션</th></tr>
+<tr><td>⚔️ 검술</td><td>검을 오른손에 들고 있음</td><td>전방 스윙 모션 (호 궤적)</td></tr>
+<tr><td>🏹 활</td><td>활을 왼손에 들고 있음</td><td>시위 당김 → 발사 플래시</td></tr>
+<tr><td>🔫 총</td><td>권총을 오른손에 들고 있음</td><td>총구 플래시 + 반동 흔들림</td></tr>
+<tr><td>⚡ 번개</td><td>손끝에 전기 스파크</td><td>손에서 번개 콘 발사</td></tr>
+</table>
 </div>
 
 <!-- 14. 도감 시스템 -->
@@ -1164,10 +1364,31 @@ th,td{padding:8px 10px;min-width:60px}
 <h3>16-5. 무기 이펙트 리디자인 요약<span class="tag v3">v3.0</span></h3>
 <table>
 <tr><th>카테고리</th><th>이펙트 수</th><th>주요 변경</th></tr>
-<tr><td>주무기 이펙트</td><td>8종</td><td>방향 화살/가시링/크리스탈/지그재그볼트/불꽃/얼음결정/곡선칼날/도화선폭탄</td></tr>
-<tr><td>보조무기 이펙트</td><td>4종</td><td>호슬래시/룬서클/주먹임팩트/얼굴스프라이트</td></tr>
-<tr><td>합계</td><td>12종</td><td>전체 무기 이펙트 테라리아풍 스프라이트 기반으로 전환</td></tr>
+<tr><td>주무기 이펙트</td><td>10종</td><td>검기/화살/탄환/방향화살/가시링/크리스탈/지그재그볼트/불꽃/얼음결정/곡선칼날/도화선폭탄<span class="tag v31">v3.1</span></td></tr>
+<tr><td>보조무기 이펙트</td><td>4종</td><td>호슬래시/얼굴스프라이트/덫스냅/독연기<span class="tag v31">v3.1</span></td></tr>
+<tr><td>합계</td><td>14종</td><td>전체 무기 이펙트 테라리아풍 스프라이트 기반으로 전환</td></tr>
 </table>
+
+<h3>16-6. 투사체 비주얼 상세<span class="tag v31">v3.1</span></h3>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:16px 20px;margin:16px 0">
+<h4 style="margin-top:0">🏹 화살 (Arrow)</h4>
+<div style="display:flex;align-items:center;gap:4px;margin:8px 0">
+<div style="width:20px;height:3px;background:#8B4513" title="shaft"></div>
+<div style="width:0;height:0;border-left:8px solid #aaa;border-top:4px solid transparent;border-bottom:4px solid transparent" title="arrowhead"></div>
+<div style="width:6px;height:6px;background:rgba(106,170,68,0.3);border-radius:50%" title="trail"></div>
+<div style="width:4px;height:4px;background:rgba(106,170,68,0.15);border-radius:50%" title="trail fade"></div>
+</div>
+<p style="font-size:11px;color:var(--text2);margin:4px 0 12px">갈색 화살대 → 삼각 화살촉 → 깃(fletching) 3개 → 녹색 잔상 트레일</p>
+
+<h4>🔫 탄환 (Bullet)</h4>
+<div style="display:flex;align-items:center;gap:4px;margin:8px 0">
+<div style="width:10px;height:6px;background:linear-gradient(to right,#B8860B,#DAA520);border-radius:1px" title="brass body"></div>
+<div style="width:4px;height:4px;background:#ccc;border-radius:50% 50% 50% 0;transform:rotate(-45deg)" title="silver tip"></div>
+<div style="width:6px;height:6px;background:rgba(255,100,0,0.4);border-radius:50%" title="fire trail"></div>
+<div style="width:5px;height:5px;background:rgba(150,150,150,0.2);border-radius:50%" title="smoke"></div>
+</div>
+<p style="font-size:11px;color:var(--text2);margin:4px 0 0">황동 탄체 → 은색 탄두 → 화염 트레일 → 연기 파티클</p>
+</div>
 </div>
 
 <!-- 17. 모바일 -->
@@ -1210,6 +1431,44 @@ th,td{padding:8px 10px;min-width:60px}
 <li>리롤 버튼 크기 모바일 최적화 (터치 타겟 44px 이상)</li>
 <li>카테고리 아이콘이 모바일 작은 화면에서도 가독성 유지</li>
 </ul>
+
+<h3>17-5. 모바일 레이아웃 수정<span class="tag v31">v3.1</span></h3>
+<ul>
+<li><strong>HUD 세로 배치</strong>: 모바일에서 HUD 요소가 겹치지 않도록 세로 레이아웃 적용</li>
+<li><strong>일시정지 버튼 위치</strong>: XP 바 아래로 재배치 (기존 좌상단에서 이동)</li>
+<li><strong>치트 조정 스크롤</strong>: 치트 메뉴 내 조정값 스크롤 위치가 보존됨</li>
+</ul>
+
+<h3>17-6. z-index 계층 구조<span class="tag v31">v3.1</span></h3>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:16px 20px;margin:16px 0">
+<p style="font-size:12px;color:var(--text2);margin-bottom:12px">높을수록 위에 표시 (최상단 → 최하단)</p>
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="display:flex;align-items:center;gap:8px">
+<span style="background:#e44;color:#fff;padding:2px 8px;border-radius:3px;font-size:11px;min-width:50px;text-align:center">z:30</span>
+<span style="font-size:12px">치트 메뉴</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px">
+<span style="background:#f84;color:#fff;padding:2px 8px;border-radius:3px;font-size:11px;min-width:50px;text-align:center">z:20</span>
+<span style="font-size:12px">도감 (Codex)</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px">
+<span style="background:#fc3;color:#000;padding:2px 8px;border-radius:3px;font-size:11px;min-width:50px;text-align:center">z:15</span>
+<span style="font-size:12px">레벨업 선택 화면</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px">
+<span style="background:#4af;color:#fff;padding:2px 8px;border-radius:3px;font-size:11px;min-width:50px;text-align:center">z:10</span>
+<span style="font-size:12px">일시정지 화면</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px">
+<span style="background:#4f8;color:#000;padding:2px 8px;border-radius:3px;font-size:11px;min-width:50px;text-align:center">z:5</span>
+<span style="font-size:12px">일시정지 버튼</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px">
+<span style="background:#666;color:#fff;padding:2px 8px;border-radius:3px;font-size:11px;min-width:50px;text-align:center">기본</span>
+<span style="font-size:12px">HUD (HP/XP/빌드패널)</span>
+</div>
+</div>
+</div>
 </div>
 
 <!-- 18. 밸런스 -->
@@ -1324,9 +1583,39 @@ th,td{padding:8px 10px;min-width:60px}
 <tr><td>8분+</td><td>25.5+</td><td>0.3s</td><td>극한</td></tr>
 </table>
 
-<h3>18-6. 성능 최적화<span class="tag v3">v3.0</span></h3>
+<h4>Patch 4 — 캐릭터/무기 오버홀 + 성능 최적화 v2<span class="tag v31">v3.1</span></h4>
+<div class="highlight">
+<div class="label">배경</div>
+<p>캐릭터별 차별화 부족, 자동 타겟 방식의 플레이어 에이전시 부재, 모바일 UI 겹침 문제, 후반부 성능 저하</p>
+</div>
+<table>
+<tr><th>항목</th><th>변경 전</th><th>변경 후</th><th>사유</th></tr>
+<tr><td>캐릭터 명칭</td><td>기사/마법사/수도승/소환사</td><td>블레이드/레인저/리퍼/소서러</td><td>현대적 액션 지향 정체성</td></tr>
+<tr><td>공격 방식</td><td>자동 타겟 (가장 가까운 적)</td><td>WASD 방향 발사</td><td>플레이어 에이전시 강화</td></tr>
+<tr><td>검술 DPS</td><td>31 (투사체 기준)</td><td>25 (멀티히트)</td><td>근접 역할에 맞는 DPS 조정</td></tr>
+<tr><td>번개 메커니즘</td><td>랜덤 타겟, HP 낮은 적 우선</td><td>방향 콘 + 위에서 떨어지는 번개</td><td>방향 공격 체계에 통합</td></tr>
+<tr><td>기사 방어력</td><td>-30%</td><td>-25%</td><td>v2.2 밸런스 반영 유지</td></tr>
+<tr><td>마법사 경험치</td><td>+20%</td><td>+15%</td><td>v2.2 밸런스 반영 유지</td></tr>
+<tr><td>보조무기</td><td>방패충격/마법진/연타/소환수</td><td>방패충격/소환수/덫/독웅덩이</td><td>캐릭터 1:1 전용화</td></tr>
+<tr><td>화살 관통</td><td>-</td><td>_hitList 추적</td><td>중복 판정 방지</td></tr>
+</table>
+
+<h4>성능 최적화 v2<span class="tag v31">v3.1</span></h4>
 <div class="highlight blue">
-<div class="label">성능 감사 결과</div>
+<div class="label">v3.1 성능 개선</div>
+<ul>
+<li><strong>Deferred Damage System</strong>: _deferredDamages, _deferredSpawns 큐를 사용하여 프레임 내 데미지 처리를 지연 실행</li>
+<li><strong>배열 최적화</strong>: 모든 비주얼 배열에서 splice → swap-and-pop 방식 적용</li>
+<li><strong>투사체 _hitList</strong>: 생성 시 초기화하여 이전 히트 목록 오염 방지</li>
+<li><strong>적 상태 리셋</strong>: 오브젝트 풀 재활용 시 적 상태 완전 초기화</li>
+<li><strong>덫 충돌 최적화</strong>: O(n³) → O(n) (공간 해싱 적용)</li>
+<li><strong>사운드 쓰로틀</strong>: 프레임당 최대 8개 사운드 재생 제한</li>
+</ul>
+</div>
+
+<h3>18-7. 성능 최적화 v1<span class="tag v3">v3.0</span></h3>
+<div class="highlight">
+<div class="label">성능 감사 결과 (v3.0)</div>
 <ul>
 <li><strong>safeDamage()</strong> 함수 도입 — 오라/회전체/화염벽/빙결/부메랑의 damageEnemy 재귀 호출을 차단하여 스택 오버플로우 방지</li>
 <li><strong>오브젝트 풀 상한</strong>: 적 200 / 투사체 100 / 보석 200 / 파티클 300</li>
@@ -1495,13 +1784,27 @@ spawnElite 슬롯 누수 수정. gameOver 중복 호출 가드. stageParticles s
 </div>
 </div>
 
+<div class="ver" style="border-color:rgba(255,200,50,0.4)">
+<div class="ver-num" style="color:#fc3">v3.1</div>
+<div class="ver-desc">
+<strong>캐릭터 오버홀 + 신규 무기 + 방향 공격 + 성능 최적화 v2</strong><br>
+<em>캐릭터:</em> 기사→블레이드, 마법사→레인저, 수도승→리퍼, 소환사→소서러. 24-wide 스프라이트 전면 재디자인 (레퍼런스 기반 인체 비율).<br>
+<em>신규 무기:</em> 활(bow, DPS 37.5, 기본 관통, Lv5 3발 부채꼴) + 총(gun, DPS 25, 고속 연사, Lv5 3발 산탄). 신규 진화 2종: 폭풍의 화살, 죽음의 탄환.<br>
+<em>보조무기:</em> 마법진/연타 제거 → 덫(리퍼), 독웅덩이(소서러) 추가. 4종 캐릭터 1:1 매칭.<br>
+<em>공격 시스템:</em> 자동 타겟 → WASD 방향 발사. 번개: 방향 콘+위에서 떨어지는 번개. 검술 DPS 25 (멀티히트).<br>
+<em>비주얼:</em> 무기 소지 비주얼 + 공격 애니메이션. 화살/탄환 상세 비주얼.<br>
+<em>성능:</em> Deferred damage, swap-and-pop, _hitList, 적 상태 리셋, 덫 O(n³)→O(n), 사운드 쓰로틀 8/frame.<br>
+<em>모바일:</em> HUD 세로 배치, 일시정지 버튼 재배치, z-index 계층 정리.
+</div>
+</div>
+
 </div>
 </div>
 
 <!-- Footer -->
 <div style="text-align:center;padding:40px 0;border-top:1px solid var(--border);margin-top:48px;color:var(--text2);font-size:12px">
 <div style="font-family:'Press Start 2P';font-size:16px;color:var(--red);margin-bottom:12px">NIGHTFALL</div>
-Game Design Document v3.0 · 2026-12-29
+Game Design Document v3.1 · 2026-12-29
 </div>
 
 </div>
